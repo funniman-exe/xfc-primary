@@ -58,7 +58,7 @@ namespace xfc
 	#define targetGantryVoltage 96
 	#define targetGantryVoltageDown 32
 
-	#define gantryLowestDegrees 78
+	#define gantryLowestDegrees 86
 	#define gantryHighestDegrees 0
 
 	/// @brief Formula to slow motor speed near the limit of the motor range
@@ -184,7 +184,7 @@ namespace xfc
 //			if ( ( static_cast<double>( globals::g_eGantryMonitor.get_angle() ) / static_cast<double>( 100 ) ) < 80 )
 //			{
 				// globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_HOLD );
-				globals::g_mgGantry.move( fc_gantryLimitFormula( targetGantryVoltage, 0, 55, gantryHighestDegrees ) );
+				globals::g_mgGantry.move( fc_gantryLimitFormula( targetGantryVoltage, 0, 35, gantryHighestDegrees ) );
 //			}
 //			else
 //			{
@@ -201,16 +201,16 @@ namespace xfc
 			lastMovingAngle = 0;
 #endif
 
-			if ( ( static_cast<double>( globals::g_eGantryMonitor.get_angle() ) / static_cast<double>( 100 ) ) < 32 )
-			{
+//			if ( ( static_cast<double>( globals::g_eGantryMonitor.get_angle() ) / static_cast<double>( 100 ) ) < 32 )
+//			{
 				// globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_HOLD );
-				globals::g_mgGantry.move( 0 - ( fc_gantryLimitFormula( targetGantryVoltageDown, 0, 57, gantryLowestDegrees ) ) );
-			}
-			else
-			{
-				globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_COAST );
-				globals::g_mgGantry.brake();
-			}
+				globals::g_mgGantry.move( 0 - ( fc_gantryLimitFormula( targetGantryVoltageDown, 0, 76, gantryLowestDegrees ) ) );
+//			}
+//			else
+//			{
+//				globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_COAST );
+//				globals::g_mgGantry.brake();
+//			}
 		}
 
 //		std::cout << fc_gantryLimitFormula( targetGantryVoltage, 0, 40, gantryHighestDegrees ) << std::endl;
