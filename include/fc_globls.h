@@ -17,13 +17,16 @@
 #define MGLeft3Port 14
 
 #define MGRight1Port 7
-#define MGRight2Port 8
+#define MGRight2Port 5
 #define MGRight3Port 9
 
-#define MGGantry1Port 13
-#define MGGantry2Port 14
+#define MGGantry1Port 1
+#define MGGantry2Port 11
 
-#define GantryTrackingPort 19
+#define GantryTrackingPort 6
+
+#define ClawPneumaticsPort 'a'
+#define ClawTiltPneumaticsPort 'c'
 
 #define IMUPort 19
 
@@ -74,6 +77,9 @@ namespace xfc
         extern pros::MotorGroup g_mgGantry; // Pin Gantry Motorgroup
 
         extern pros::Rotation g_eGantryMonitor; // Pin Gantry Rotation Sensor
+
+        extern pros::adi::Pneumatics g_pClaw;
+        extern pros::adi::Pneumatics g_pClawTilt;
 
 #ifdef __XFC_USE_LEMLIB
         // LemLib Stuff

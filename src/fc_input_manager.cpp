@@ -8,13 +8,11 @@ namespace xfc
 	int32_t prevDir = 0;
 	int32_t prevTurn = 0;
 
-	bool prevMatchload = false;	// prev matchload status
-	bool prevDeload = false; // prev deload status
-	bool prevParking = false; // prev parking status
+	bool prevClaw = false;	// prev matchload status
+	bool clawStatus = false; // current matchload status
 
-	bool matchloadStatus = false; // current matchload status
-	bool deloadStatus = false; // current deload status
-	bool parkingStatus = false; // current parking status
+	bool prevClawTilt = false;	// prev matchload status
+	bool clawTiltStatus = false; // current matchload status
 
 	bool parkingPressed = false; // are both parking switches pressed?
 
@@ -183,16 +181,16 @@ namespace xfc
 			lastMovingAngle = 0;
 #endif
 
-			if ( ( static_cast<double>( globals::g_eGantryMonitor.get_angle() ) / static_cast<double>( 100 ) ) < 80 )
-			{
+//			if ( ( static_cast<double>( globals::g_eGantryMonitor.get_angle() ) / static_cast<double>( 100 ) ) < 80 )
+//			{
 				// globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_HOLD );
 				globals::g_mgGantry.move( fc_gantryLimitFormula( targetGantryVoltage, 0, 55, gantryHighestDegrees ) );
-			}
-			else
-			 {
-				globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_COAST );
-				globals::g_mgGantry.brake();
-			 }
+//			}
+//			else
+//			{
+//				globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_COAST );
+//				globals::g_mgGantry.brake();
+//			}
 		}
 
 		if ( !globals::g_cMaster->get_digital( pros::controller_digital_e_t::E_CONTROLLER_DIGITAL_R1 )
@@ -203,19 +201,19 @@ namespace xfc
 			lastMovingAngle = 0;
 #endif
 
-			if ( ( static_cast<double>( globals::g_eGantryMonitor.get_angle() ) / static_cast<double>( 100 ) ) < 40 )
-			{
-				globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_COAST );
-				globals::g_mgGantry.brake();
-			}
-			else
+			if ( ( static_cast<double>( globals::g_eGantryMonitor.get_angle() ) / static_cast<double>( 100 ) ) < 32 )
 			{
 				// globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_HOLD );
 				globals::g_mgGantry.move( 0 - ( fc_gantryLimitFormula( targetGantryVoltageDown, 0, 57, gantryLowestDegrees ) ) );
 			}
+			else
+			{
+				globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_COAST );
+				globals::g_mgGantry.brake();
+			}
 		}
 
-		std::cout << fc_gantryLimitFormula( targetGantryVoltage, 0, 40, gantryHighestDegrees ) << std::endl;
+//		std::cout << fc_gantryLimitFormula( targetGantryVoltage, 0, 40, gantryHighestDegrees ) << std::endl;
 	}
 
 	/// @brief INTERNAL
@@ -225,22 +223,20 @@ namespace xfc
 		if ( !globals::g_cMaster->get_digital( pros::controller_digital_e_t::E_CONTROLLER_DIGITAL_L1 )
 			&& !globals::g_cMaster->get_digital( pros::controller_digital_e_t::E_CONTROLLER_DIGITAL_L2 ) )
 		{
-			//globals::g_mgOutput.brake();
-			globals::g_mOutput.brake();
+			globals::g_mClawTilt.set_brake_mode( MOTOR_BRAKE_HOLD );
+			globals::g_mClawTilt.brake();
 		}
 
 		if ( globals::g_cMaster->get_digital( pros::controller_digital_e_t::E_CONTROLLER_DIGITAL_L1 )
 			&& !globals::g_cMaster->get_digital( pros::controller_digital_e_t::E_CONTROLLER_DIGITAL_L2 ) )
 		{
-			//globals::g_mgOutput.move( targetOutputVoltage );
-			globals::g_mOutput.move( targetOutputVoltage );
+			globals::g_mClawTilt.move( 127 );
 		}
 
 		if ( !globals::g_cMaster->get_digital( pros::controller_digital_e_t::E_CONTROLLER_DIGITAL_L1 )
 			&& globals::g_cMaster->get_digital( pros::controller_digital_e_t::E_CONTROLLER_DIGITAL_L2 ) )
 		{
-			//globals::g_mgOutput.move( -targetOutputVoltage );
-			globals::g_mOutput.move( -targetOutputVoltage );
+			globals::g_mClawTilt.move( -127 );
 		}
 		*/
 	}
@@ -248,68 +244,33 @@ namespace xfc
 	/// @brief INTERNAL
 	void fc_updateSolenoids()
 	{
-		/*
-		// Matchload
-		bool currMatchload = globals::g_cMaster->get_digital( pros::controller_digital_e_t::E_CONTROLLER_DIGITAL_A );
+		// Claw
+		bool currClaw = globals::g_cMaster->get_digital( pros::controller_digital_e_t::E_CONTROLLER_DIGITAL_A );
 
-		if ( currMatchload != prevMatchload )
+		if ( currClaw != prevClaw )
 		{
-			if ( currMatchload )
+			if ( currClaw )
 			{
-				matchloadStatus = !matchloadStatus;
-				globals::g_pMatchload.set_value( matchloadStatus );
+				clawStatus = !clawStatus;
+				globals::g_pClaw.set_value( clawStatus );
 			}
 
-			prevMatchload = currMatchload;
+			prevClaw = currClaw;
 		}
 
-		// Deload
-		bool currDeload = globals::g_cMaster->get_digital( pros::controller_digital_e_t::E_CONTROLLER_DIGITAL_B );
+		// Tilt
+		bool currClawTilt = globals::g_cMaster->get_digital( pros::controller_digital_e_t::E_CONTROLLER_DIGITAL_B );
 
-		if ( currDeload != prevDeload )
+		if ( currClawTilt != prevClawTilt )
 		{
-			if ( currDeload )
+			if ( currClawTilt )
 			{
-				deloadStatus = !deloadStatus;
-				globals::g_pDeload.set_value( deloadStatus );
+				clawTiltStatus = !clawTiltStatus;
+				globals::g_pClawTilt.set_value( clawTiltStatus );
 			}
 
-			prevDeload = currDeload;
+			prevClawTilt = currClawTilt;
 		}
-
-		// Parking
-		bool currParking = globals::g_cMaster->get_digital( pros::controller_digital_e_t::E_CONTROLLER_DIGITAL_Y );
-
-		if ( currParking != prevParking )
-		{
-			if ( currParking )
-			{
-				parkingStatus = !parkingStatus;
-				globals::g_pParking.set_value( parkingStatus );
-			}
-
-			prevParking = currParking;
-		}
-
-		// purpose of parkingPressed:
-		// to track when both parking switches are pressed so that
-		// if autopark is manually overridden it doesn't immediately retrigger
-
-		if ( globals::g_sParkingSwitchA.get_value()
-			&& globals::g_sParkingSwitchB.get_value()
-			&& autoparkEnabled && !parkingPressed )
-		{
-			parkingPressed = true;
-			parkingStatus = true;
-			globals::g_pParking.set_value( parkingStatus );
-		}
-
-		if ( !globals::g_sParkingSwitchA.get_value()
-			|| !globals::g_sParkingSwitchB.get_value() )
-		{
-			parkingPressed = false;			
-		}
-		*/
 	}
 
 	/// @brief Controller update routine

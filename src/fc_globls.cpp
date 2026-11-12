@@ -31,11 +31,14 @@ namespace xfc
 
         // Motors -- negitive numbers denote reversed motors
         pros::MotorGroup g_mgLeft( { MGLeft1Port, MGLeft2Port, -MGLeft3Port }, pros::MotorGearset::blue );
-        pros::MotorGroup g_mgRight( { MGRight1Port, MGRight2Port, -MGRight3Port }, pros::MotorGearset::blue );
+        pros::MotorGroup g_mgRight( { -MGRight1Port, -MGRight2Port, MGRight3Port }, pros::MotorGearset::blue );
 
         pros::MotorGroup g_mgGantry( { -MGGantry1Port, MGGantry2Port }, pros::MotorGearset::red );
 
         pros::Rotation g_eGantryMonitor( GantryTrackingPort );
+
+        pros::adi::Pneumatics g_pClaw( ClawPneumaticsPort, false );
+        pros::adi::Pneumatics g_pClawTilt( ClawTiltPneumaticsPort, false );
 
 #ifdef __XFC_USE_LEMLIB
         // LemLib Stuff
