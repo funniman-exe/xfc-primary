@@ -28,6 +28,8 @@
 #define ClawPneumaticsPort 'a'
 #define ClawTiltPneumaticsPort 'c'
 
+#define ToggleColourSensorPort 19
+
 #define IMUPort 19
 
 // NOT SET UP
@@ -40,17 +42,27 @@ namespace xfc
     enum GAMESTATE
     {
         E_GAMESTATE_NULL = -1,
-        E_GAMESTATE_DISABLED = 0,
+        E_GAMESTATE_DISABLED,
         E_GAMESTATE_INIT,
         E_GAMESTATE_SHUTDOWN,
         E_GAMESTATE_COMPINIT,
         E_GAMESTATE_AUTON,
-        E_GAMESTATE_DRIVER
+        E_GAMESTATE_DRIVER,
+		E_GAMESTATE_SIZE
     };
+
+	enum ALLIANCE
+	{
+		E_ALLIANCE_NULL = -1,
+		E_ALLIANCE_BLUE,
+		E_ALLIANCE_RED,
+		E_ALLIANCE_SIZE
+	};
 
     namespace globals
     {
-        extern int g_iGameState; // Gamestate (use GAMESTATE enum)
+        extern int8_t g_iGameState; // Gamestate (use GAMESTATE enum)
+		extern int8_t g_iAlliance; // Alliance (use ALLIANCE enum)
 
         // UI Stuff
         extern lv_obj_t *g_tTabber; // LVGL Tabber
@@ -80,6 +92,8 @@ namespace xfc
 
         extern pros::adi::Pneumatics g_pClaw;
         extern pros::adi::Pneumatics g_pClawTilt;
+
+		extern pros::Optical g_oToggleColSensor;
 
 #ifdef __XFC_USE_LEMLIB
         // LemLib Stuff

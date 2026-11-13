@@ -1,6 +1,7 @@
 //#include "__use_lemlib.h"
 
 #include "pros.h"
+#include "pros/optical.hpp"
 #include "fc_globls.h"
 
 #define HORIZ_DRIFT 2
@@ -9,7 +10,8 @@ namespace xfc
 {
     namespace globals
     {
-        int g_iGameState = E_GAMESTATE_NULL;
+        int8_t g_iGameState = E_GAMESTATE_NULL;
+		int8_t g_iAlliance = E_ALLIANCE_NULL;
 
         // UI Stuff
         lv_obj_t *g_tTabber = nullptr;
@@ -39,6 +41,8 @@ namespace xfc
 
         pros::adi::Pneumatics g_pClaw( ClawPneumaticsPort, false );
         pros::adi::Pneumatics g_pClawTilt( ClawTiltPneumaticsPort, false );
+
+		pros::Optical g_oToggleColSensor( ToggleColourSensorPort );
 
 #ifdef __XFC_USE_LEMLIB
         // LemLib Stuff
