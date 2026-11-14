@@ -102,6 +102,9 @@ namespace xfc
 		lv_label_set_text( globals::g_thetaLabel , temp );
 		delete[] temp;
 	}
+
+	void fc_setRedAlliance() { globals::g_iAlliance = E_ALLIANCE_RED; }
+	void fc_setBlueAlliance() { globals::g_iAlliance = E_ALLIANCE_BLUE; }
 }
 
 /**

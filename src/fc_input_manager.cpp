@@ -1,6 +1,7 @@
 #include "fc_globls.h"
 #include "main.h"
 #include "pros/motors.h"
+#include "pros/optical.h"
 #include <cstdint>
 
 namespace xfc
@@ -253,6 +254,27 @@ namespace xfc
 	}
 
 	/// @brief INTERNAL
+	void fc_updateOptical()
+	{
+		pros::c::optical_rgb_s_t hue = globals::g_oToggleColSensor.get_rgb();
+
+		if ( globals::g_iAlliance == E_ALLIANCE_RED )
+		{
+			while ( hue.red <= 0.5 )
+			{
+				// TODO: IMPLEMENT
+			}
+		}
+		else
+		{
+			while ( hue.blue <= 0.5 )
+			{
+				// TODO: IMPLEMENT
+			}
+		}
+	}
+
+	/// @brief INTERNAL
 	void fc_updateOutput()
 	{
 		/*
@@ -314,6 +336,7 @@ namespace xfc
 	{
 		fc_updateArcade();
 		fc_updateGantry();
+		fc_updateOptical();
 		fc_updateOutput();
 		fc_updateSolenoids();
 	}
