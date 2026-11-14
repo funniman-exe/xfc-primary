@@ -43,14 +43,10 @@
 	xfc::globals::g_pMatchload.set_value( 0 );
 }*/
 
-/// @brief Dummy auton -- Moves forward a tiny amount to leave park zone
+/// @brief Dummy auton
 void auton_dummy()
 {
-	xfc::globals::g_mgLeft.move( 64 );
-	xfc::globals::g_mgRight.move( 64 );
 	pros::delay( 250 );
-	xfc::globals::g_mgLeft.brake();
-	xfc::globals::g_mgRight.brake();
 }
 
 /// @brief Skills auton
@@ -71,13 +67,23 @@ void auton_right()
 	
 }
 
+/// @brief Centre auton
+void auton_centre()
+{
+	xfc::globals::g_cChassis.arcade( -127, 0 );
+	pros::delay( 750 );
+	xfc::globals::g_cChassis.arcade( 0, 0 );
+
+	
+}
+
 /**
  * Runs the user autonomous code. This function will be started in its own task
  * with the default priority and stack size whenever the robot is enabled via
  * the Field Management System or the VEX Competition Switch in the autonomous
  * mode. Alternatively, this function may be called in initialize or opcontrol
  * for non-competition testing purposes.
- *
+ *0
  * If the robot is disabled or communications is lost, the autonomous task
  * will be stopped. Re-enabling the robot will restart the task, not re-start it
  * from where it left off.
@@ -90,16 +96,28 @@ void autonomous()
 		xfc::globals::g_iGameState = xfc::E_GAMESTATE_AUTON;
 	}
 
-	if ( !xfc::globals::g_bAutonEnabled )
-		auton_dummy();
-	else if ( xfc::globals::g_bIsSkillsMatch )
-		auton_skills();
-	else
+	switch ( xfc::globals::g_iAuton )
 	{
-		if ( xfc::globals::g_bIsOnLeft )
+		case xfc::E_AUTON_NULL:
+		default:
+			auton_dummy();
+			break;
+		
+		case xfc::E_AUTON_SKILLS:
+			auton_skills();
+			break;
+		
+		case xfc::E_AUTON_LEFT:
 			auton_left();
-		else
+			break;
+		
+		case xfc::E_AUTON_RIGHT:
 			auton_right();
+			break;
+		
+		case xfc::E_AUTON_CENTRE:
+			auton_centre();
+			break;
 	}
 
 	// Auton program has finished -- now we wait

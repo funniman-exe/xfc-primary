@@ -62,7 +62,7 @@ namespace xfc
 	#define targetGantryVoltageDown 127
 	#define targetGantrySoftVoltageDown 87
 
-	#define gantryLowestDegrees 86
+	#define gantryLowestDegrees 88
 	#define gantryHighestDegrees 0
 
 	/// @brief Formula to slow motor speed near the limit of the motor range
@@ -92,7 +92,7 @@ namespace xfc
 	/// @brief INTERNAL
 	void fc_updateGantry()
 	{
-		if ( ( globals::g_iImu.get_roll() > -10 && globals::g_iImu.get_roll() < 10 ) || globals::g_cMaster->get_digital( pros::controller_digital_e_t::E_CONTROLLER_DIGITAL_L1 ) )
+		if ( ( globals::g_iImu.get_roll() > -7.5 && globals::g_iImu.get_roll() < 7.5 ) || globals::g_cMaster->get_digital( pros::controller_digital_e_t::E_CONTROLLER_DIGITAL_L1 ) )
 		{
 
 #ifdef GANTRY_POSITION_STEPPING
@@ -346,17 +346,27 @@ namespace xfc
 	{
 		fc_log( logTypes::Debug, false, true, __func__, "Input library started initializing\n" );
 		
+		//globals::g_pMatchload.set_value( 0 );
+		//globals::g_pDeload.set_value( 0 );
+		//globals::g_pParking.set_value( 0 );
+
+		globals::g_pClaw.set_value( 0 );
+		globals::g_pClawTilt.set_value( 0 );
+
+		globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_COAST );
+
+		while( static_cast<double>( globals::g_eGantryMonitor.get_angle() ) / static_cast<double>( 100 ) < 87 )
+		{
+			globals::g_mgGantry.move( 0 - ( fc_gantryLimitFormula( targetGantrySoftVoltageDown, 0, 45, gantryLowestDegrees ) ) );
+		}
+
+		globals::g_mgGantry.brake();
+
 		globals::g_cMaster = new pros::Controller( pros::E_CONTROLLER_MASTER );
 		globals::g_cSlave = new pros::Controller( pros::E_CONTROLLER_PARTNER );
 
 		globals::g_cMaster->clear();
         globals::g_cSlave->clear();
-
-		globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_COAST );
-
-		//globals::g_pMatchload.set_value( 0 );
-		//globals::g_pDeload.set_value( 0 );
-		//globals::g_pParking.set_value( 0 );
 
 		fc_log( logTypes::Debug, false, true, __func__, "Input library finished initializing\n" );
 	}

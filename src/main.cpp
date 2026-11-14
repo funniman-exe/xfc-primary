@@ -83,9 +83,13 @@ namespace xfc
 	namespace globals
 	{
 		// main screen ui stuff
-		lv_obj_t *g_xPosLabel = nullptr;
-		lv_obj_t *g_yPosLabel = nullptr;
-		lv_obj_t *g_thetaLabel = nullptr;
+		lv_obj_t* g_xPosLabel = nullptr;
+		lv_obj_t* g_yPosLabel = nullptr;
+		lv_obj_t* g_thetaLabel = nullptr;
+
+		lv_obj_t* g_allianceSwitchBtn = nullptr;
+		lv_obj_t* g_allianceSwitchLabel = nullptr;
+		lv_obj_t* g_autonDropdown = nullptr;
 	}
 
 	void fc_updateMainScreen()
@@ -102,9 +106,6 @@ namespace xfc
 		lv_label_set_text( globals::g_thetaLabel , temp );
 		delete[] temp;
 	}
-
-	void fc_setRedAlliance() { globals::g_iAlliance = E_ALLIANCE_RED; }
-	void fc_setBlueAlliance() { globals::g_iAlliance = E_ALLIANCE_BLUE; }
 }
 
 /**

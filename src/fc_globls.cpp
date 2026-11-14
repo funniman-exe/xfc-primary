@@ -12,6 +12,7 @@ namespace xfc
     {
         int8_t g_iGameState = E_GAMESTATE_NULL;
 		int8_t g_iAlliance = E_ALLIANCE_NULL;
+        uint16_t g_iAuton = E_AUTON_NULL;
 
         // UI Stuff
         lv_obj_t *g_tTabber = nullptr;

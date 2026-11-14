@@ -59,10 +59,27 @@ namespace xfc
 		E_ALLIANCE_SIZE
 	};
 
+    enum AUTON
+    {
+        E_AUTON_NULL,
+        E_AUTON_SKILLS,
+        E_AUTON_LEFT,
+        E_AUTON_RIGHT,
+        E_AUTON_CENTRE
+    };
+
+    const char* g_sValidAutons =
+        "Null\n"
+        "Skills\n"
+        "Left\n"
+        "Right\n"
+        "Centre\n";
+
     namespace globals
     {
         extern int8_t g_iGameState; // Gamestate (use GAMESTATE enum)
 		extern int8_t g_iAlliance; // Alliance (use ALLIANCE enum)
+        extern uint16_t g_iAuton; // Auton (use AUTON enum)
 
         // UI Stuff
         extern lv_obj_t *g_tTabber; // LVGL Tabber
@@ -73,9 +90,6 @@ namespace xfc
 
         // Match config options
         extern bool g_bIsSkillsMatch;
-        extern bool g_bIsOnLeft;
-        extern bool g_bAutonEnabled;
-
         extern bool g_bIsCompetitionMatch;
 
         // Controllers

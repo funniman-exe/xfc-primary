@@ -16,7 +16,27 @@ namespace xfc
 
 		if ( evCode == LV_EVENT_VALUE_CHANGED )
 		{
+			if ( globals::g_iAlliance == E_ALLIANCE_BLUE )
+			{
+				globals::g_iAlliance = E_ALLIANCE_RED;
+				lv_label_set_text( globals::g_allianceSwitchLabel, "Red" );
+			}
 			
+			if ( globals::g_iAlliance == E_ALLIANCE_RED )
+			{
+				globals::g_iAlliance = E_ALLIANCE_BLUE;
+				lv_label_set_text( globals::g_allianceSwitchLabel, "Blue" );
+			}
+		}
+	}
+
+	static void fc_autonSwithcer_callback( lv_event_t* event )
+	{
+		lv_event_code_t evCode = lv_event_get_code( event );
+
+		if ( evCode == LV_EVENT_VALUE_CHANGED )
+		{
+			globals::g_iAuton = lv_dropdown_get_selected( globals::g_autonDropdown );
 		}
 	}
 
@@ -30,25 +50,37 @@ namespace xfc
 		globals::g_yPosLabel = lv_label_create( globals::g_tTabMain );
 		globals::g_thetaLabel = lv_label_create( globals::g_tTabMain );
 
-		lv_label_set_recolor( globals::g_xPosLabel , true );
-		lv_label_set_recolor( globals::g_yPosLabel , true );
-		lv_label_set_recolor( globals::g_thetaLabel , true );
+		lv_label_set_recolor( globals::g_xPosLabel, true );
+		lv_label_set_recolor( globals::g_yPosLabel, true );
+		lv_label_set_recolor( globals::g_thetaLabel, true );
 
-		lv_obj_set_size( globals::g_xPosLabel , lv_pct( 300 ), lv_pct( 300 ) );
-		lv_obj_set_size( globals::g_yPosLabel , lv_pct( 300 ), lv_pct( 300 ) );
-		lv_obj_set_size( globals::g_thetaLabel , lv_pct( 300 ), lv_pct( 300 ) );
+		lv_obj_set_size( globals::g_xPosLabel, lv_pct( 300 ), lv_pct( 300 ) );
+		lv_obj_set_size( globals::g_yPosLabel, lv_pct( 300 ), lv_pct( 300 ) );
+		lv_obj_set_size( globals::g_thetaLabel, lv_pct( 300 ), lv_pct( 300 ) );
 
-		lv_obj_set_pos( globals::g_xPosLabel , 0 , 0 );
-		lv_obj_set_pos( globals::g_yPosLabel , 0 , 20 );
-		lv_obj_set_pos( globals::g_thetaLabel , 0 , 40 );
+		lv_obj_set_pos( globals::g_xPosLabel, 0, 0 );
+		lv_obj_set_pos( globals::g_yPosLabel, 0, 20 );
+		lv_obj_set_pos( globals::g_thetaLabel, 0, 40 );
+
+		globals::g_iAlliance = E_ALLIANCE_BLUE;
 
 		globals::g_allianceSwitchBtn = lv_btn_create( globals::g_tTabMain );
 		lv_obj_add_event_cb( globals::g_allianceSwitchBtn, fc_allianceSwitcher_callback, LV_EVENT_ALL, nullptr );
 		lv_obj_add_flag( globals::g_allianceSwitchBtn, LV_OBJ_FLAG_CHECKABLE );
+		lv_obj_set_size( globals::g_allianceSwitchBtn, lv_pct( 300 ), lv_pct( 300 ) );
+		lv_obj_set_pos( globals::g_allianceSwitchBtn, 100, 0 );
 
 		globals::g_allianceSwitchLabel = lv_label_create( globals::g_allianceSwitchBtn );
 		lv_label_set_text( globals::g_allianceSwitchLabel, "Blue" );
 		lv_obj_center( globals::g_allianceSwitchLabel );
+
+		globals::g_autonDropdown = lv_dropdown_create( globals::g_tTabMain );
+
+		lv_dropdown_set_options( globals::g_autonDropdown, g_sValidAutons );
+
+		lv_obj_add_event_cb( globals::g_autonDropdown, fc_autonSwithcer_callback, LV_EVENT_ALL, nullptr );
+		lv_obj_set_size( globals::g_allianceSwitchBtn, lv_pct( 300 ), lv_pct( 300 ) );
+		lv_obj_set_pos( globals::g_allianceSwitchBtn, 100, 0 );
 	}
 
 	void fc_vis_init()
@@ -157,66 +189,6 @@ void destruct()
 	xfc::fc_log_deinit();
 }
 
-void llemu_switch_matchtype()
-{
-	//if ( xfc::globals::g_llemu_options_lockedin )
-	//	return;
-
-	xfc::globals::g_bIsSkillsMatch = !xfc::globals::g_bIsSkillsMatch;
-
-	std::string matchType = "Match Type: ";
-
-	if ( !xfc::globals::g_bIsSkillsMatch )
-		matchType += "NORMAL";
-	else
-	{
-		matchType += "SKILLS";
-		pros::lcd::clear_line( 3 );
-	}
-
-	pros::lcd::set_text( 4, matchType );
-	printf( matchType.c_str() );
-}
-
-void llemu_switch_auton()
-{
-	//if ( xfc::globals::g_llemu_options_lockedin )
-	//	return;
-
-	xfc::globals::g_bAutonEnabled = !xfc::globals::g_bAutonEnabled;
-	
-	std::string autonStatus = "Auton Status: ";
-		
-	if ( xfc::globals::g_bAutonEnabled )
-		autonStatus += "ENABLED";
-	else
-		autonStatus += "DUMMY";
-
-	pros::lcd::set_text( 5, autonStatus );
-	printf( autonStatus.c_str() );
-}
-
-void llemu_switch_side()
-{
-	//if ( xfc::globals::g_llemu_options_lockedin )
-	//	return;
-
-	if ( xfc::globals::g_bIsSkillsMatch )
-		return;
-
-	xfc::globals::g_bIsOnLeft = !xfc::globals::g_bIsOnLeft;
-
-	std::string sideOfField = "Side of Field: ";
-		
-	if ( xfc::globals::g_bIsOnLeft )
-		sideOfField += "LEFT";
-	else
-		sideOfField += "RIGHT";
-
-	pros::lcd::set_text( 3, sideOfField );
-	printf( sideOfField.c_str() );
-}
-
 /**
  * Runs after initialize(), and before autonomous when connected to the Field
  * Management System or the VEX Competition Switch. This is intended for
@@ -235,14 +207,5 @@ void competition_initialize()
 	}
 
 	xfc::globals::g_bIsCompetitionMatch = true;
-
-	/*pros::lcd::register_btn0_cb( llemu_switch_side );
-	pros::lcd::register_btn1_cb( llemu_switch_auton );
-	pros::lcd::register_btn2_cb( llemu_switch_matchtype );
-
-	pros::lcd::set_text( 3, "Side of Field: LEFT" );
-	pros::lcd::set_text( 4, "Match Type: NORMAL" );
-	pros::lcd::set_text( 5, "Auton Status: ENABLED" );*/
-
 	xfc::fc_log( xfc::logTypes::Info, false, true, __func__, "Comp Init finished, waiting for match controller..." );
 }
