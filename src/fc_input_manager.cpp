@@ -55,8 +55,11 @@ namespace xfc
 		}
 	}
 
-	#define targetGantryVoltage 96
-	#define targetGantryVoltageDown 32
+	#define targetGantryVoltage 127
+	#define targetGantrySoftVoltage 87
+
+	#define targetGantryVoltageDown 127
+	#define targetGantrySoftVoltageDown 87
 
 	#define gantryLowestDegrees 86
 	#define gantryHighestDegrees 0
@@ -88,129 +91,162 @@ namespace xfc
 	/// @brief INTERNAL
 	void fc_updateGantry()
 	{
+		if ( ( globals::g_iImu.get_roll() > -10 && globals::g_iImu.get_roll() < 10 ) || globals::g_cMaster->get_digital( pros::controller_digital_e_t::E_CONTROLLER_DIGITAL_L1 ) )
+		{
+
 #ifdef GANTRY_POSITION_STEPPING
-		static int8_t lastMoveDir = 0;
-		static double lastMovingAngle = 0;
+			static int8_t lastMoveDir = 0;
+			static double lastMovingAngle = 0;
 #endif
 
-		if ( !globals::g_cMaster->get_digital( pros::controller_digital_e_t::E_CONTROLLER_DIGITAL_R1 )
-			&& !globals::g_cMaster->get_digital( pros::controller_digital_e_t::E_CONTROLLER_DIGITAL_R2 ) )
-		{
+			if ( !globals::g_cMaster->get_digital( pros::controller_digital_e_t::E_CONTROLLER_DIGITAL_R1 )
+				&& !globals::g_cMaster->get_digital( pros::controller_digital_e_t::E_CONTROLLER_DIGITAL_R2 )
+				&& !globals::g_cMaster->get_digital( pros::controller_digital_e_t::E_CONTROLLER_DIGITAL_L2 ) )
+			{
 #ifdef GANTRY_POSITION_STEPPING
-			if ( lastMovingAngle == 0 )
-				lastMovingAngle = static_cast<double>( globals::g_eGantryMonitor.get_angle() ) / static_cast<double>( 100 );
+				if ( lastMovingAngle == 0 )
+					lastMovingAngle = static_cast<double>( globals::g_eGantryMonitor.get_angle() ) / static_cast<double>( 100 );
 
-			double angle = static_cast<double>( globals::g_eGantryMonitor.get_angle() ) / static_cast<double>( 100 );
+				double angle = static_cast<double>( globals::g_eGantryMonitor.get_angle() ) / static_cast<double>( 100 );
 
-			if ( lastMoveDir > 0 )
-			{
-				if ( angle > 0 && lastMoveDir < 0 )
+				if ( lastMoveDir > 0 )
 				{
-					globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_HOLD );
-					globals::g_mgGantry.brake();
+					if ( angle > 0 && lastMoveDir < 0 )
+					{
+						globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_HOLD );
+						globals::g_mgGantry.brake();
+					}
+					else if ( angle >= 19.4 && lastMoveDir <= 19.4 )
+					{
+						globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_HOLD );
+						globals::g_mgGantry.brake();
+					}
+					else if ( angle >= 33.75 && lastMoveDir <= 33.75 )
+					{
+						globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_HOLD );
+						globals::g_mgGantry.brake();
+					}
+					else if ( angle >= 48.4 && lastMoveDir <= 48.4 )
+					{
+						globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_HOLD );
+						globals::g_mgGantry.brake();
+					}
+					else if ( angle >= 60.8 && lastMoveDir <= 60.8 )
+					{
+						globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_HOLD );
+						globals::g_mgGantry.brake();
+					}
+					else if ( angle >= 73.2 && lastMoveDir <= 73.2 )
+					{
+						globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_HOLD );
+						globals::g_mgGantry.brake();
+					}
 				}
-				else if ( angle >= 19.4 && lastMoveDir <= 19.4 )
+				else if ( lastMoveDir < 0 )
 				{
-					globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_HOLD );
-					globals::g_mgGantry.brake();
+					if ( angle < 73.2 && lastMoveDir > 73.2 )
+					{
+						globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_HOLD );
+						globals::g_mgGantry.brake();
+					}
+					else if ( angle <= 60.8 && lastMoveDir >= 60.8 )
+					{
+						globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_HOLD );
+						globals::g_mgGantry.brake();
+					}
+					else if ( angle <= 48.4 && lastMoveDir >= 48.4 )
+					{
+						globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_HOLD );
+						globals::g_mgGantry.brake();
+					}
+					else if ( angle <= 33.75 && lastMoveDir >= 33.75 )
+					{
+						globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_HOLD );
+						globals::g_mgGantry.brake();
+					}
+					else if ( angle <= 19.4 && lastMoveDir >= 19.4 )
+					{
+						globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_HOLD );
+						globals::g_mgGantry.brake();
+					}
+					else if ( angle <= 0 && lastMoveDir >= 0 )
+					{
+						globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_HOLD );
+						globals::g_mgGantry.brake();
+					}
 				}
-				else if ( angle >= 33.75 && lastMoveDir <= 33.75 )
-				{
-					globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_HOLD );
-					globals::g_mgGantry.brake();
-				}
-				else if ( angle >= 48.4 && lastMoveDir <= 48.4 )
-				{
-					globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_HOLD );
-					globals::g_mgGantry.brake();
-				}
-				else if ( angle >= 60.8 && lastMoveDir <= 60.8 )
-				{
-					globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_HOLD );
-					globals::g_mgGantry.brake();
-				}
-				else if ( angle >= 73.2 && lastMoveDir <= 73.2 )
-				{
-					globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_HOLD );
-					globals::g_mgGantry.brake();
-				}
-			}
-			else if ( lastMoveDir < 0 )
-			{
-				if ( angle < 73.2 && lastMoveDir > 73.2 )
-				{
-					globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_HOLD );
-					globals::g_mgGantry.brake();
-				}
-				else if ( angle <= 60.8 && lastMoveDir >= 60.8 )
-				{
-					globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_HOLD );
-					globals::g_mgGantry.brake();
-				}
-				else if ( angle <= 48.4 && lastMoveDir >= 48.4 )
-				{
-					globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_HOLD );
-					globals::g_mgGantry.brake();
-				}
-				else if ( angle <= 33.75 && lastMoveDir >= 33.75 )
-				{
-					globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_HOLD );
-					globals::g_mgGantry.brake();
-				}
-				else if ( angle <= 19.4 && lastMoveDir >= 19.4 )
-				{
-					globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_HOLD );
-					globals::g_mgGantry.brake();
-				}
-				else if ( angle <= 0 && lastMoveDir >= 0 )
-				{
-					globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_HOLD );
-					globals::g_mgGantry.brake();
-				}
-			}
 #else
-			globals::g_mgGantry.brake();
+				globals::g_mgGantry.brake();
 #endif
-		}
+			}
 
-		if ( globals::g_cMaster->get_digital( pros::controller_digital_e_t::E_CONTROLLER_DIGITAL_R1 )
-			&& !globals::g_cMaster->get_digital( pros::controller_digital_e_t::E_CONTROLLER_DIGITAL_R2 ) )
-		{
+			if ( globals::g_cMaster->get_digital( pros::controller_digital_e_t::E_CONTROLLER_DIGITAL_R1 )
+				&& !globals::g_cMaster->get_digital( pros::controller_digital_e_t::E_CONTROLLER_DIGITAL_R2 )
+				&& !globals::g_cMaster->get_digital( pros::controller_digital_e_t::E_CONTROLLER_DIGITAL_L2 ) )
+			{
 #ifdef GANTRY_POSITION_STEPPING
-			lastMoveDir = 1;
-			lastMovingAngle = 0;
+				lastMoveDir = 1;
+				lastMovingAngle = 0;
 #endif
 
-//			if ( ( static_cast<double>( globals::g_eGantryMonitor.get_angle() ) / static_cast<double>( 100 ) ) < 80 )
-//			{
-				// globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_HOLD );
-				globals::g_mgGantry.move( fc_gantryLimitFormula( targetGantryVoltage, 0, 35, gantryHighestDegrees ) );
-//			}
-//			else
-//			{
-//				globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_COAST );
-//				globals::g_mgGantry.brake();
-//			}
-		}
+//				if ( ( static_cast<double>( globals::g_eGantryMonitor.get_angle() ) / static_cast<double>( 100 ) ) < 80 )
+//				{
+					// globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_HOLD );
+					globals::g_mgGantry.move( fc_gantryLimitFormula( targetGantryVoltage, 0, 36, gantryHighestDegrees ) );
+//				}
+//				else
+//				{
+//					globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_COAST );
+//					globals::g_mgGantry.brake();
+//				}
+			}
 
-		if ( !globals::g_cMaster->get_digital( pros::controller_digital_e_t::E_CONTROLLER_DIGITAL_R1 )
-			&& globals::g_cMaster->get_digital( pros::controller_digital_e_t::E_CONTROLLER_DIGITAL_R2 ) )
-		{
+			if ( !globals::g_cMaster->get_digital( pros::controller_digital_e_t::E_CONTROLLER_DIGITAL_R1 )
+				&& globals::g_cMaster->get_digital( pros::controller_digital_e_t::E_CONTROLLER_DIGITAL_R2 )
+				&& !globals::g_cMaster->get_digital( pros::controller_digital_e_t::E_CONTROLLER_DIGITAL_L2 ) )
+			{
 #ifdef GANTRY_POSITION_STEPPING
-			lastMoveDir = -1;
-			lastMovingAngle = 0;
+				lastMoveDir = -1;
+				lastMovingAngle = 0;
 #endif
 
-//			if ( ( static_cast<double>( globals::g_eGantryMonitor.get_angle() ) / static_cast<double>( 100 ) ) < 32 )
-//			{
-				// globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_HOLD );
-				globals::g_mgGantry.move( 0 - ( fc_gantryLimitFormula( targetGantryVoltageDown, 0, 76, gantryLowestDegrees ) ) );
-//			}
-//			else
-//			{
-//				globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_COAST );
-//				globals::g_mgGantry.brake();
-//			}
+//				if ( ( static_cast<double>( globals::g_eGantryMonitor.get_angle() ) / static_cast<double>( 100 ) ) < 32 )
+//				{
+					// globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_HOLD );
+					globals::g_mgGantry.move( 0 - ( fc_gantryLimitFormula( targetGantryVoltageDown, 0, 45, gantryLowestDegrees ) ) );
+//				}
+//				else
+//				{
+//					globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_COAST );
+//					globals::g_mgGantry.brake();
+//				}
+			}
+
+			if ( !globals::g_cMaster->get_digital( pros::controller_digital_e_t::E_CONTROLLER_DIGITAL_R1 )
+				&& !globals::g_cMaster->get_digital( pros::controller_digital_e_t::E_CONTROLLER_DIGITAL_R2 )
+				&& globals::g_cMaster->get_digital( pros::controller_digital_e_t::E_CONTROLLER_DIGITAL_L2 ) )
+			{
+#ifdef GANTRY_POSITION_STEPPING
+				lastMoveDir = -1;
+				lastMovingAngle = 0;
+#endif
+
+//				if ( ( static_cast<double>( globals::g_eGantryMonitor.get_angle() ) / static_cast<double>( 100 ) ) < 32 )
+//				{
+					// globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_HOLD );
+					globals::g_mgGantry.move( 0 - ( fc_gantryLimitFormula( targetGantrySoftVoltageDown, 0, 45, gantryLowestDegrees ) ) );
+//				}
+//				else
+//				{
+//					globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_COAST );
+//					globals::g_mgGantry.brake();
+//				}
+			}
+		}
+		else
+		{
+			// Anti-tip
+			globals::g_mgGantry.move( 0 - ( fc_gantryLimitFormula( targetGantryVoltageDown, 0, 45, gantryLowestDegrees ) ) );
 		}
 
 //		std::cout << fc_gantryLimitFormula( targetGantryVoltage, 0, 40, gantryHighestDegrees ) << std::endl;

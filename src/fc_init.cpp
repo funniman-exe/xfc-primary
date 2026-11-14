@@ -10,6 +10,16 @@ LV_IMG_DECLARE( SCARY );
 
 namespace xfc
 {
+	static void fc_allianceSwitcher_callback( lv_event_t* event )
+	{
+		lv_event_code_t evCode = lv_event_get_code( event );
+
+		if ( evCode == LV_EVENT_VALUE_CHANGED )
+		{
+			
+		}
+	}
+
 	void fc_vis_setupMain()
 	{
 		lv_obj_t *iTabMain_CentrePiece = lv_img_create( globals::g_tTabMain );
@@ -31,6 +41,14 @@ namespace xfc
 		lv_obj_set_pos( globals::g_xPosLabel , 0 , 0 );
 		lv_obj_set_pos( globals::g_yPosLabel , 0 , 20 );
 		lv_obj_set_pos( globals::g_thetaLabel , 0 , 40 );
+
+		globals::g_allianceSwitchBtn = lv_btn_create( globals::g_tTabMain );
+		lv_obj_add_event_cb( globals::g_allianceSwitchBtn, fc_allianceSwitcher_callback, LV_EVENT_ALL, nullptr );
+		lv_obj_add_flag( globals::g_allianceSwitchBtn, LV_OBJ_FLAG_CHECKABLE );
+
+		globals::g_allianceSwitchLabel = lv_label_create( globals::g_allianceSwitchBtn );
+		lv_label_set_text( globals::g_allianceSwitchLabel, "Blue" );
+		lv_obj_center( globals::g_allianceSwitchLabel );
 	}
 
 	void fc_vis_init()
