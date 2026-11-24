@@ -63,7 +63,11 @@ namespace xfc
 	#define targetGantrySoftVoltageDown 87
 
 	#define gantryLowestDegrees 88
+	#define gantrySoftLowestDegrees 92
 	#define gantryHighestDegrees 0
+	#define gantrySoftHighestDegrees 0
+
+	bool L2LastHit = false;
 
 	/// @brief Formula to slow motor speed near the limit of the motor range
 	/// @param maxVoltage [uint8_t] minimum allowable voltage to pass to motors (clamped to a range from 0 to 127)
@@ -92,7 +96,21 @@ namespace xfc
 	/// @brief INTERNAL
 	void fc_updateGantry()
 	{
-		if ( ( globals::g_iImu.get_roll() > -7.5 && globals::g_iImu.get_roll() < 7.5 ) || globals::g_cMaster->get_digital( pros::controller_digital_e_t::E_CONTROLLER_DIGITAL_L1 ) )
+		bool isTipping = ( globals::g_iImu.get_roll() <= -7.5 || globals::g_iImu.get_roll() >= 7.5 );
+		isTipping &= ( globals::g_iImu.get_pitch() <= -7.5 || globals::g_iImu.get_pitch() >= 7.5 );
+
+		std::cout << "tipping: " << isTipping << std::endl;
+		
+		bool ignoreTip = ( globals::g_iImu.get_roll() <= -30 || globals::g_iImu.get_roll() >= 30 );
+		ignoreTip &= ( globals::g_iImu.get_pitch() <= -30 || globals::g_iImu.get_pitch() >= 30 );
+
+		std::cout << "ignore tip: " << ignoreTip << std::endl;
+
+		isTipping &= !ignoreTip;
+
+		std::cout << "tipping: " << isTipping << std::endl;
+
+		if ( !isTipping || globals::g_cMaster->get_digital( pros::controller_digital_e_t::E_CONTROLLER_DIGITAL_L1 ) )
 		{
 
 #ifdef GANTRY_POSITION_STEPPING
@@ -102,7 +120,7 @@ namespace xfc
 
 			if ( !globals::g_cMaster->get_digital( pros::controller_digital_e_t::E_CONTROLLER_DIGITAL_R1 )
 				&& !globals::g_cMaster->get_digital( pros::controller_digital_e_t::E_CONTROLLER_DIGITAL_R2 )
-				&& !globals::g_cMaster->get_digital( pros::controller_digital_e_t::E_CONTROLLER_DIGITAL_L2 ) )
+				&& !L2LastHit )
 			{
 #ifdef GANTRY_POSITION_STEPPING
 				if ( lastMovingAngle == 0 )
@@ -225,23 +243,29 @@ namespace xfc
 
 			if ( !globals::g_cMaster->get_digital( pros::controller_digital_e_t::E_CONTROLLER_DIGITAL_R1 )
 				&& !globals::g_cMaster->get_digital( pros::controller_digital_e_t::E_CONTROLLER_DIGITAL_R2 )
-				&& globals::g_cMaster->get_digital( pros::controller_digital_e_t::E_CONTROLLER_DIGITAL_L2 ) )
+				&& ( globals::g_cMaster->get_digital( pros::controller_digital_e_t::E_CONTROLLER_DIGITAL_L2 ) || L2LastHit ) )
 			{
 #ifdef GANTRY_POSITION_STEPPING
 				lastMoveDir = -1;
 				lastMovingAngle = 0;
 #endif
 
-//				if ( ( static_cast<double>( globals::g_eGantryMonitor.get_angle() ) / static_cast<double>( 100 ) ) < 32 )
-//				{
+				L2LastHit = true;
+
+				if ( ( static_cast<double>( globals::g_eGantryMonitor.get_angle() ) / static_cast<double>( 100 ) ) < 80 )
+				{
 					// globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_HOLD );
-					globals::g_mgGantry.move( 0 - ( fc_gantryLimitFormula( targetGantrySoftVoltageDown, 0, 45, gantryLowestDegrees ) ) );
-//				}
-//				else
-//				{
-//					globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_COAST );
-//					globals::g_mgGantry.brake();
-//				}
+					globals::g_mgGantry.move( 0 - ( fc_gantryLimitFormula( targetGantrySoftVoltageDown, 0, 45, gantrySoftLowestDegrees ) ) );
+				}
+				else if ( ( static_cast<double>( globals::g_eGantryMonitor.get_angle() ) / static_cast<double>( 100 ) ) < 87.6 )
+				{
+					globals::g_mgGantry.move( -48 );
+				}
+				else
+				{
+					globals::g_mgGantry.brake();
+					L2LastHit = false;
+				}
 			}
 		}
 		else
@@ -355,9 +379,9 @@ namespace xfc
 
 		globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_COAST );
 
-		while( static_cast<double>( globals::g_eGantryMonitor.get_angle() ) / static_cast<double>( 100 ) < 87 )
+		while( static_cast<double>( globals::g_eGantryMonitor.get_angle() ) / static_cast<double>( 100 ) < 85 )
 		{
-			globals::g_mgGantry.move( 0 - ( fc_gantryLimitFormula( targetGantrySoftVoltageDown, 0, 45, gantryLowestDegrees ) ) );
+			globals::g_mgGantry.move( 0 - ( fc_gantryLimitFormula( targetGantrySoftVoltageDown, 0, 55, gantryLowestDegrees ) ) );
 		}
 
 		globals::g_mgGantry.brake();
@@ -404,14 +428,18 @@ namespace xfc
  */
 void opcontrol()
 {
-	if ( xfc::globals::g_bIsCompetitionMatch ) pros::Task autopark( xfc::fc_awaitAutopark );
+#ifdef XFC_FORCE_AUTON_ALWAYS
+	pros::delay( 4000 );
+	autonomous();
+#endif
+
+	// if ( xfc::globals::g_bIsCompetitionMatch ) pros::Task autopark( xfc::fc_awaitAutopark );
 
 	while ( true )
 	{
 		if ( xfc::globals::g_cMaster->is_connected() )
 			xfc::fc_updateControls();
 
-		xfc::fc_updateMainScreen();
 		pros::delay( 20 );
 	}
 }

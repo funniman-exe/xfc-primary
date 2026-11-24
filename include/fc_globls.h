@@ -12,12 +12,12 @@
 #define scr_height 240
 #define scr_height_full ( scr_height + 32 )
 
-#define MGLeft1Port 12
+#define MGLeft1Port 15
 #define MGLeft2Port 13
 #define MGLeft3Port 14
 
 #define MGRight1Port 7
-#define MGRight2Port 5
+#define MGRight2Port 4
 #define MGRight3Port 9
 
 #define MGGantry1Port 1
@@ -68,7 +68,7 @@ namespace xfc
         E_AUTON_CENTRE
     };
 
-    const char* g_sValidAutons =
+    inline const char* g_sValidAutons =
         "Null\n"
         "Skills\n"
         "Left\n"
@@ -80,6 +80,7 @@ namespace xfc
         extern int8_t g_iGameState; // Gamestate (use GAMESTATE enum)
 		extern int8_t g_iAlliance; // Alliance (use ALLIANCE enum)
         extern uint16_t g_iAuton; // Auton (use AUTON enum)
+		extern uint8_t g_iToggleCount; // Auton Toggle Count
 
         // UI Stuff
         extern lv_obj_t *g_tTabber; // LVGL Tabber

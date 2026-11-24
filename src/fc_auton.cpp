@@ -1,3 +1,4 @@
+#include "fc_globls.h"
 #include "main.h"
 
 #define turnTime90 425
@@ -43,6 +44,29 @@
 	xfc::globals::g_pMatchload.set_value( 0 );
 }*/
 
+void auton_toggle()
+{
+	if ( xfc::globals::g_iToggleCount > 0 )
+	{
+		xfc::globals::g_mgGantry.move( 127 );
+		while( static_cast<double>( xfc::globals::g_eGantryMonitor.get_angle() ) / static_cast<double>( 100 ) > 55 ) pros::delay( 20 );
+		xfc::globals::g_mgGantry.move( -127 );
+		while( static_cast<double>( xfc::globals::g_eGantryMonitor.get_angle() ) / static_cast<double>( 100 ) < 85 ) pros::delay( 20 );
+	}
+
+	for( int idx = 1; idx < xfc::globals::g_iToggleCount; ++idx )
+	{
+		xfc::globals::g_cChassis.arcade( -127, 0 );
+		pros::delay( 500 );
+		xfc::globals::g_cChassis.arcade( 0, 0 );
+
+		xfc::globals::g_mgGantry.move( 127 );
+		while( static_cast<double>( xfc::globals::g_eGantryMonitor.get_angle() ) / static_cast<double>( 100 ) > 55 ) pros::delay( 20 );
+		xfc::globals::g_mgGantry.move( -127 );
+		while( static_cast<double>( xfc::globals::g_eGantryMonitor.get_angle() ) / static_cast<double>( 100 ) < 85 ) pros::delay( 20 );
+	}
+}
+
 /// @brief Dummy auton
 void auton_dummy()
 {
@@ -70,11 +94,16 @@ void auton_right()
 /// @brief Centre auton
 void auton_centre()
 {
-	xfc::globals::g_cChassis.arcade( -127, 0 );
-	pros::delay( 750 );
-	xfc::globals::g_cChassis.arcade( 0, 0 );
+	xfc::globals::g_pClaw.set_value( 1 );
 
-	
+	if ( xfc::globals::g_iToggleCount > 0 )
+	{
+		xfc::globals::g_cChassis.arcade( -127, 0 );
+		pros::delay( 750 );
+		xfc::globals::g_cChassis.arcade( 0, 0 );
+	}
+
+	auton_toggle();
 }
 
 /**
@@ -120,6 +149,11 @@ void autonomous()
 			break;
 	}
 
+	xfc::globals::g_cChassis.arcade( 0, 0 );
+	xfc::globals::g_mgGantry.brake();
+
+#ifndef XFC_FORCE_AUTON_ALWAYS
 	// Auton program has finished -- now we wait
 	while ( true ) { pros::delay( 20 ); }
+#endif
 }

@@ -26,6 +26,8 @@
 #include "fc_log.h"
 #include "fc_input_manager.h"
 
+// #define XFC_FORCE_AUTON_ALWAYS
+
 namespace xfc
 {
     void fc_startup();

@@ -90,21 +90,27 @@ namespace xfc
 		lv_obj_t* g_allianceSwitchBtn = nullptr;
 		lv_obj_t* g_allianceSwitchLabel = nullptr;
 		lv_obj_t* g_autonDropdown = nullptr;
+		lv_obj_t* g_toggleCountDropdown = nullptr;
 	}
 
 	void fc_updateMainScreen()
 	{
-		char* temp = cFmt( "X Pos: #ff0000 %f#", globals::g_cChassis.getPose().x );
-		lv_label_set_text( globals::g_xPosLabel , temp );
-		delete[] temp;
+		while( true )
+		{
+			char* temp = cFmt( "X Pos: #ff0000 %f#", globals::g_cChassis.getPose().x );
+			lv_label_set_text( globals::g_xPosLabel , temp );
+			delete[] temp;
 
-		temp = cFmt( "Y Pos: #00ff00 %f#", globals::g_cChassis.getPose().y );
-		lv_label_set_text( globals::g_yPosLabel , temp );
-		delete[] temp;
+			temp = cFmt( "Y Pos: #00ff00 %f#", globals::g_cChassis.getPose().y );
+			lv_label_set_text( globals::g_yPosLabel , temp );
+			delete[] temp;
 
-		temp = cFmt( "Theta: #0000ff %f#", globals::g_cChassis.getPose().theta );
-		lv_label_set_text( globals::g_thetaLabel , temp );
-		delete[] temp;
+			temp = cFmt( "Theta: #0000ff %f#", globals::g_cChassis.getPose().theta );
+			lv_label_set_text( globals::g_thetaLabel , temp );
+			delete[] temp;
+
+			pros::delay( 40 );
+		}
 	}
 }
 
@@ -117,7 +123,7 @@ void disabled()
 {
 	if ( xfc::globals::g_iGameState != xfc::E_GAMESTATE_DISABLED )
 	{
-		xfc::fc_log( xfc::logTypes::Info, false, false, __func__, "NEW STATE: DISABLED" );
+		xfc::fc_log( xfc::logTypes::Info, false, false, __func__, "NEW STATE: DISABLED\n" );
 		xfc::globals::g_iGameState = xfc::E_GAMESTATE_DISABLED;
 	}
 

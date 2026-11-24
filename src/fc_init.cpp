@@ -1,4 +1,6 @@
 #include "fc_globls.h"
+#include "fc_log.h"
+#include "liblvgl/core/lv_obj.h"
 #include "liblvgl/core/lv_obj_pos.h"
 #include "liblvgl/widgets/lv_label.h"
 #include "main.h"
@@ -20,12 +22,13 @@ namespace xfc
 			{
 				globals::g_iAlliance = E_ALLIANCE_RED;
 				lv_label_set_text( globals::g_allianceSwitchLabel, "Red" );
+				fc_log( Info, false, false, __func__, "Updated alliance selection to RED\n" );
 			}
-			
-			if ( globals::g_iAlliance == E_ALLIANCE_RED )
+			else if ( globals::g_iAlliance == E_ALLIANCE_RED )
 			{
 				globals::g_iAlliance = E_ALLIANCE_BLUE;
 				lv_label_set_text( globals::g_allianceSwitchLabel, "Blue" );
+				fc_log( Info, false, false, __func__, "Updated alliance selection to BLUE\n" );
 			}
 		}
 	}
@@ -37,6 +40,18 @@ namespace xfc
 		if ( evCode == LV_EVENT_VALUE_CHANGED )
 		{
 			globals::g_iAuton = lv_dropdown_get_selected( globals::g_autonDropdown );
+			fc_log( Info, false, false, __func__, "Chose new auto configuration: %i\n", globals::g_iAuton );
+		}
+	}
+
+	static void fc_toggleCount_callback( lv_event_t* event )
+	{
+		lv_event_code_t evCode = lv_event_get_code( event );
+
+		if ( evCode == LV_EVENT_VALUE_CHANGED )
+		{
+			globals::g_iToggleCount = lv_dropdown_get_selected( globals::g_toggleCountDropdown );
+			fc_log( Info, false, false, __func__, "Chose new toggle count: %i\n", globals::g_iToggleCount );
 		}
 	}
 
@@ -67,8 +82,9 @@ namespace xfc
 		globals::g_allianceSwitchBtn = lv_btn_create( globals::g_tTabMain );
 		lv_obj_add_event_cb( globals::g_allianceSwitchBtn, fc_allianceSwitcher_callback, LV_EVENT_ALL, nullptr );
 		lv_obj_add_flag( globals::g_allianceSwitchBtn, LV_OBJ_FLAG_CHECKABLE );
-		lv_obj_set_size( globals::g_allianceSwitchBtn, lv_pct( 300 ), lv_pct( 300 ) );
-		lv_obj_set_pos( globals::g_allianceSwitchBtn, 100, 0 );
+		lv_obj_add_flag( globals::g_allianceSwitchBtn, LV_OBJ_FLAG_HIDDEN );
+		lv_obj_set_size( globals::g_allianceSwitchBtn, 80, 50 );
+		lv_obj_set_pos( globals::g_allianceSwitchBtn, 130, 0 );
 
 		globals::g_allianceSwitchLabel = lv_label_create( globals::g_allianceSwitchBtn );
 		lv_label_set_text( globals::g_allianceSwitchLabel, "Blue" );
@@ -79,8 +95,16 @@ namespace xfc
 		lv_dropdown_set_options( globals::g_autonDropdown, g_sValidAutons );
 
 		lv_obj_add_event_cb( globals::g_autonDropdown, fc_autonSwithcer_callback, LV_EVENT_ALL, nullptr );
-		lv_obj_set_size( globals::g_allianceSwitchBtn, lv_pct( 300 ), lv_pct( 300 ) );
-		lv_obj_set_pos( globals::g_allianceSwitchBtn, 100, 0 );
+		lv_obj_set_pos( globals::g_autonDropdown, 220, 0 );
+
+		globals::g_toggleCountDropdown = lv_dropdown_create( globals::g_tTabMain );
+
+		lv_dropdown_set_options( globals::g_toggleCountDropdown, "0\n1\n2\n" );
+
+		lv_obj_add_event_cb( globals::g_toggleCountDropdown, fc_toggleCount_callback, LV_EVENT_ALL, nullptr );
+		lv_obj_set_pos( globals::g_toggleCountDropdown, 320, 0 );
+
+		pros::Task screenUpdateTask( xfc::fc_updateMainScreen );
 	}
 
 	void fc_vis_init()
@@ -125,7 +149,7 @@ void initialize()
 
 	if ( xfc::globals::g_iGameState != xfc::E_GAMESTATE_INIT )
 	{
-		xfc::fc_log( xfc::logTypes::Info, false, false, __func__, "NEW STATE: INIT" );
+		xfc::fc_log( xfc::logTypes::Info, false, false, __func__, "NEW STATE: INIT\n" );
 		xfc::globals::g_iGameState = xfc::E_GAMESTATE_INIT;
 	}
 
@@ -179,7 +203,7 @@ void destruct()
 {
 	if ( xfc::globals::g_iGameState != xfc::E_GAMESTATE_SHUTDOWN )
 	{
-		xfc::fc_log( xfc::logTypes::Info, false, false, __func__, "NEW STATE: SHUTDOWN" );
+		xfc::fc_log( xfc::logTypes::Info, false, false, __func__, "NEW STATE: SHUTDOWN\n" );
 		xfc::globals::g_iGameState = xfc::E_GAMESTATE_SHUTDOWN;
 	}
 
@@ -202,10 +226,10 @@ void competition_initialize()
 {
 	if ( xfc::globals::g_iGameState != xfc::E_GAMESTATE_COMPINIT )
 	{
-		xfc::fc_log( xfc::logTypes::Info, false, false, __func__, "NEW STATE: COMPETITION INIT" );
+		xfc::fc_log( xfc::logTypes::Info, false, false, __func__, "NEW STATE: COMPETITION INIT\n" );
 		xfc::globals::g_iGameState = xfc::E_GAMESTATE_COMPINIT;
 	}
 
 	xfc::globals::g_bIsCompetitionMatch = true;
-	xfc::fc_log( xfc::logTypes::Info, false, true, __func__, "Comp Init finished, waiting for match controller..." );
+	xfc::fc_log( xfc::logTypes::Info, false, true, __func__, "Comp Init finished, waiting for match controller...\n" );
 }

@@ -14,5 +14,6 @@ namespace xfc
 		extern lv_obj_t* g_allianceSwitchBtn;
 		extern lv_obj_t* g_allianceSwitchLabel;
 		extern lv_obj_t* g_autonDropdown;
+		extern lv_obj_t* g_toggleCountDropdown;
 	}
 }
