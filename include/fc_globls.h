@@ -12,30 +12,30 @@
 #define scr_height 240
 #define scr_height_full ( scr_height + 32 )
 
-#define MGLeft1Port 15
-#define MGLeft2Port 13
-#define MGLeft3Port 14
+#define MGLeft1Port 1
+#define MGLeft2Port 2
+#define MGLeft3Port -3
 
-#define MGRight1Port 7
-#define MGRight2Port 4
-#define MGRight3Port 9
+#define MGRight1Port -11
+#define MGRight2Port -12
+#define MGRight3Port 13
 
-#define MGGantry1Port 1
-#define MGGantry2Port 11
+#define MGGantry1Port -9
+#define MGGantry2Port 10
 
 #define GantryTrackingPort 6
 
 #define ClawPneumaticsPort 'a'
 #define ClawTiltPneumaticsPort 'c'
 
-#define ToggleColourSensorPort 19
+#define ToggleColourSensorPort 15
+#define ClawDistanceSensorPort 4
 
 #define IMUPort 19
 
-// NOT SET UP
-#define HorizTrackingPort 13
-
 #define VertTrackingPort 20
+
+// #define CLAW_USE_TILT
 
 namespace xfc
 {
@@ -80,7 +80,6 @@ namespace xfc
         extern int8_t g_iGameState; // Gamestate (use GAMESTATE enum)
 		extern int8_t g_iAlliance; // Alliance (use ALLIANCE enum)
         extern uint16_t g_iAuton; // Auton (use AUTON enum)
-		extern uint8_t g_iToggleCount; // Auton Toggle Count
 
         // UI Stuff
         extern lv_obj_t *g_tTabber; // LVGL Tabber
@@ -90,7 +89,7 @@ namespace xfc
         extern lv_obj_t *g_tTabCon; // LVGL Console Tab
 
         // Match config options
-        extern bool g_bIsSkillsMatch;
+        extern bool g_bAutonHasOccured;
         extern bool g_bIsCompetitionMatch;
 
         // Controllers
@@ -106,9 +105,13 @@ namespace xfc
         extern pros::Rotation g_eGantryMonitor; // Pin Gantry Rotation Sensor
 
         extern pros::adi::Pneumatics g_pClaw;
+
+#ifdef CLAW_USE_TILT
         extern pros::adi::Pneumatics g_pClawTilt;
+#endif
 
 		extern pros::Optical g_oToggleColSensor;
+        extern pros::Distance g_dClawDistSensor;
 
 #ifdef __XFC_USE_LEMLIB
         // LemLib Stuff

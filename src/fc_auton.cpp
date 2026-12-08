@@ -46,15 +46,12 @@
 
 void auton_toggle()
 {
-	if ( xfc::globals::g_iToggleCount > 0 )
-	{
-		xfc::globals::g_mgGantry.move( 127 );
-		while( static_cast<double>( xfc::globals::g_eGantryMonitor.get_angle() ) / static_cast<double>( 100 ) > 55 ) pros::delay( 20 );
-		xfc::globals::g_mgGantry.move( -127 );
-		while( static_cast<double>( xfc::globals::g_eGantryMonitor.get_angle() ) / static_cast<double>( 100 ) < 85 ) pros::delay( 20 );
-	}
+	xfc::globals::g_mgGantry.move( 127 );
+	while( static_cast<double>( xfc::globals::g_eGantryMonitor.get_angle() ) / static_cast<double>( 100 ) > 55 ) pros::delay( 20 );
+	xfc::globals::g_mgGantry.move( -127 );
+	while( static_cast<double>( xfc::globals::g_eGantryMonitor.get_angle() ) / static_cast<double>( 100 ) < 85 ) pros::delay( 20 );
 
-	for( int idx = 1; idx < xfc::globals::g_iToggleCount; ++idx )
+	for( int idx = 1; idx < 2; ++idx )
 	{
 		xfc::globals::g_cChassis.arcade( -127, 0 );
 		pros::delay( 500 );
@@ -96,12 +93,9 @@ void auton_centre()
 {
 	xfc::globals::g_pClaw.set_value( 1 );
 
-	if ( xfc::globals::g_iToggleCount > 0 )
-	{
-		xfc::globals::g_cChassis.arcade( -127, 0 );
-		pros::delay( 750 );
-		xfc::globals::g_cChassis.arcade( 0, 0 );
-	}
+	xfc::globals::g_cChassis.arcade( -127, 0 );
+	pros::delay( 750 );
+	xfc::globals::g_cChassis.arcade( 0, 0 );
 
 	auton_toggle();
 }
@@ -124,6 +118,8 @@ void autonomous()
 		xfc::fc_log( xfc::logTypes::Info, false, false, __func__, "NEW STATE: AUTON" );
 		xfc::globals::g_iGameState = xfc::E_GAMESTATE_AUTON;
 	}
+
+	xfc::globals::g_bAutonHasOccured = true;
 
 	switch ( xfc::globals::g_iAuton )
 	{

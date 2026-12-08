@@ -2,7 +2,7 @@
 //           XFC ( eXtra Featured Comp-project ) PROS            //
 //   Designed for the Vex V5 Competition Season of 2026 - 2027   //
 //                Written by funniman.exe (c) 2026               //
-//                  Lasted updated - 23/10/2026                  //
+//                  Lasted updated - 08/12/2026                  //
 // ------------------------------------------------------------- //
 
 #include "main.h"
@@ -89,8 +89,8 @@ namespace xfc
 
 		lv_obj_t* g_allianceSwitchBtn = nullptr;
 		lv_obj_t* g_allianceSwitchLabel = nullptr;
+
 		lv_obj_t* g_autonDropdown = nullptr;
-		lv_obj_t* g_toggleCountDropdown = nullptr;
 	}
 
 	void fc_updateMainScreen()

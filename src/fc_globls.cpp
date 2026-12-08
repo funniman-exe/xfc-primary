@@ -13,7 +13,6 @@ namespace xfc
         int8_t g_iGameState = E_GAMESTATE_NULL;
 		int8_t g_iAlliance = E_ALLIANCE_NULL;
         uint16_t g_iAuton = E_AUTON_NULL;
-		uint8_t g_iToggleCount = 0;
 
         // UI Stuff
         lv_obj_t *g_tTabber = nullptr;
@@ -23,10 +22,7 @@ namespace xfc
         lv_obj_t *g_tTabCon = nullptr;
 
         // Match config options
-        bool g_bIsSkillsMatch = false;
-        bool g_bIsOnLeft = true;
-        bool g_bAutonEnabled = true;
-
+        bool g_bAutonHasOccured = false;
         bool g_bIsCompetitionMatch = false;
 
         // Controllers
@@ -34,17 +30,21 @@ namespace xfc
         pros::Controller *g_cSlave = nullptr;
 
         // Motors -- negitive numbers denote reversed motors
-        pros::MotorGroup g_mgLeft( { MGLeft1Port, MGLeft2Port, -MGLeft3Port }, pros::MotorGearset::blue );
-        pros::MotorGroup g_mgRight( { -MGRight1Port, -MGRight2Port, MGRight3Port }, pros::MotorGearset::blue );
+        pros::MotorGroup g_mgLeft( { MGLeft1Port, MGLeft2Port, MGLeft3Port }, pros::MotorGearset::blue );
+        pros::MotorGroup g_mgRight( { MGRight1Port, MGRight2Port, MGRight3Port }, pros::MotorGearset::blue );
 
-        pros::MotorGroup g_mgGantry( { -MGGantry1Port, MGGantry2Port }, pros::MotorGearset::red );
+        pros::MotorGroup g_mgGantry( { MGGantry1Port, MGGantry2Port }, pros::MotorGearset::red );
 
         pros::Rotation g_eGantryMonitor( GantryTrackingPort );
 
         pros::adi::Pneumatics g_pClaw( ClawPneumaticsPort, false );
+
+#ifdef CLAW_USE_TILT
         pros::adi::Pneumatics g_pClawTilt( ClawTiltPneumaticsPort, false );
+#endif
 
 		pros::Optical g_oToggleColSensor( ToggleColourSensorPort );
+        pros::Distance g_dClawDistSensor( ClawDistanceSensorPort );
 
 #ifdef __XFC_USE_LEMLIB
         // LemLib Stuff

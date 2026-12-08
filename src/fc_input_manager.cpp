@@ -11,22 +11,26 @@ namespace xfc
 
 	bool prevClaw = false;	// prev matchload status
 	bool clawStatus = false; // current matchload status
+	int32_t prevClawDist = 999; // prev distance from claw to pin
+	int32_t realPrevClawDist = 999;
 
 	bool prevClawTilt = false;	// prev matchload status
 	bool clawTiltStatus = false; // current matchload status
 
 	bool parkingPressed = false; // are both parking switches pressed?
 
-	bool autoparkEnabled = false; // is autopark enabled?
+	// bool autoparkEnabled = false; // is autopark enabled?
 
 	void fc_awaitAutopark()
 	{
-		if ( !xfc::globals::g_bIsSkillsMatch )
+		// auton only happens in full matches and auton skills, not driver skills
+		if ( xfc::globals::g_bAutonHasOccured )
 			pros::delay( 95000 ); // 95 Seconds
 		else
 			pros::delay( 50000 ); // 50 Seconds
 		
-		autoparkEnabled = true;
+		// parking does not exist in vex override
+		// autoparkEnabled = true;
 
 		while ( true )
 		{
@@ -92,12 +96,17 @@ namespace xfc
 	}
 	
 	// #define GANTRY_POSITION_STEPPING
+	// #define GANTRY_USE_MOTOR_LIMITING_FORMULA
+	// #define GANTRY_USE_ANIT_TIP
 
 	/// @brief INTERNAL
 	void fc_updateGantry()
 	{
-		bool isTipping = ( globals::g_iImu.get_roll() <= -7.5 || globals::g_iImu.get_roll() >= 7.5 );
-		isTipping &= ( globals::g_iImu.get_pitch() <= -7.5 || globals::g_iImu.get_pitch() >= 7.5 );
+#ifdef GANTRY_USE_ANIT_TIP
+		bool isTipping1 = ( globals::g_iImu.get_roll() <= -7.5 || globals::g_iImu.get_roll() >= 7.5 );
+		bool isTipping2 = ( globals::g_iImu.get_pitch() <= -7.5 || globals::g_iImu.get_pitch() >= 7.5 );
+
+		bool isTipping = ( isTipping1 || isTipping2 );
 
 		std::cout << "tipping: " << isTipping << std::endl;
 		
@@ -108,7 +117,11 @@ namespace xfc
 
 		isTipping &= !ignoreTip;
 
-		std::cout << "tipping: " << isTipping << std::endl;
+		std::cout << "new tipping: " << isTipping << std::endl;
+#else
+		bool isTipping = false;
+		bool ignoreTip = true;
+#endif
 
 		if ( !isTipping || globals::g_cMaster->get_digital( pros::controller_digital_e_t::E_CONTROLLER_DIGITAL_L1 ) )
 		{
@@ -211,7 +224,11 @@ namespace xfc
 //				if ( ( static_cast<double>( globals::g_eGantryMonitor.get_angle() ) / static_cast<double>( 100 ) ) < 80 )
 //				{
 					// globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_HOLD );
+#ifdef GANTRY_USE_MOTOR_LIMITING_FORMULA
 					globals::g_mgGantry.move( fc_gantryLimitFormula( targetGantryVoltage, 0, 36, gantryHighestDegrees ) );
+#else
+					globals::g_mgGantry.move( targetGantryVoltage );
+#endif
 //				}
 //				else
 //				{
@@ -232,7 +249,11 @@ namespace xfc
 //				if ( ( static_cast<double>( globals::g_eGantryMonitor.get_angle() ) / static_cast<double>( 100 ) ) < 32 )
 //				{
 					// globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_HOLD );
+#ifdef GANTRY_USE_MOTOR_LIMITING_FORMULA
 					globals::g_mgGantry.move( 0 - ( fc_gantryLimitFormula( targetGantryVoltageDown, 0, 45, gantryLowestDegrees ) ) );
+#else
+					globals::g_mgGantry.move( -targetGantryVoltageDown );
+#endif
 //				}
 //				else
 //				{
@@ -255,7 +276,11 @@ namespace xfc
 				if ( ( static_cast<double>( globals::g_eGantryMonitor.get_angle() ) / static_cast<double>( 100 ) ) < 80 )
 				{
 					// globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_HOLD );
+#ifdef GANTRY_USE_MOTOR_LIMITING_FORMULA
 					globals::g_mgGantry.move( 0 - ( fc_gantryLimitFormula( targetGantrySoftVoltageDown, 0, 45, gantrySoftLowestDegrees ) ) );
+#else
+					globals::g_mgGantry.move( -targetGantrySoftVoltageDown );
+#endif
 				}
 				else if ( ( static_cast<double>( globals::g_eGantryMonitor.get_angle() ) / static_cast<double>( 100 ) ) < 87.6 )
 				{
@@ -271,7 +296,11 @@ namespace xfc
 		else
 		{
 			// Anti-tip
+#ifdef GANTRY_USE_MOTOR_LIMITING_FORMULA
 			globals::g_mgGantry.move( 0 - ( fc_gantryLimitFormula( targetGantryVoltageDown, 0, 45, gantryLowestDegrees ) ) );
+#else
+			globals::g_mgGantry.move( -targetGantryVoltageDown );
+#endif
 		}
 
 //		std::cout << fc_gantryLimitFormula( targetGantryVoltage, 0, 40, gantryHighestDegrees ) << std::endl;
@@ -326,20 +355,45 @@ namespace xfc
 	/// @brief INTERNAL
 	void fc_updateSolenoids()
 	{
+		bool setUseDist = false;
+
 		// Claw
-		bool currClaw = globals::g_cMaster->get_digital( pros::controller_digital_e_t::E_CONTROLLER_DIGITAL_A );
-
-		if ( currClaw != prevClaw )
+		if ( globals::g_dClawDistSensor.get() <= 55 )
 		{
-			if ( currClaw )
+			if ( prevClawDist > 65 )
 			{
-				clawStatus = !clawStatus;
-				globals::g_pClaw.set_value( clawStatus );
+				globals::g_pClaw.set_value( true );
+				clawStatus = true;
+				prevClaw = true;
+				setUseDist = true;
+				prevClawDist = globals::g_dClawDistSensor.get();
 			}
-
-			prevClaw = currClaw;
+		}
+		
+		if ( globals::g_dClawDistSensor.get() > 65 )
+		{
+			prevClawDist = globals::g_dClawDistSensor.get();
 		}
 
+		// realPrevClawDist = globals::g_dClawDistSensor.get();
+
+		if ( !setUseDist )
+		{
+			bool currClaw = globals::g_cMaster->get_digital( pros::controller_digital_e_t::E_CONTROLLER_DIGITAL_A );
+
+			if ( currClaw != prevClaw )
+			{
+				if ( currClaw )
+				{
+					clawStatus = !clawStatus;
+					globals::g_pClaw.set_value( clawStatus );
+				}
+
+				prevClaw = currClaw;
+			}
+		}
+
+#if CLAW_USE_TILT
 		// Tilt
 		bool currClawTilt = globals::g_cMaster->get_digital( pros::controller_digital_e_t::E_CONTROLLER_DIGITAL_B );
 
@@ -353,6 +407,7 @@ namespace xfc
 
 			prevClawTilt = currClawTilt;
 		}
+#endif
 	}
 
 	/// @brief Controller update routine
@@ -368,14 +423,17 @@ namespace xfc
 	/// @brief Input Manager Initialization
 	void fc_initInput()
 	{
-		fc_log( logTypes::Debug, false, true, __func__, "Input library started initializing\n" );
+		fc_log( logTypes::Debug, false, true, __func__, "Input subsystem started initializing\n" );
 		
 		//globals::g_pMatchload.set_value( 0 );
 		//globals::g_pDeload.set_value( 0 );
 		//globals::g_pParking.set_value( 0 );
 
 		globals::g_pClaw.set_value( 0 );
+
+#ifdef CLAW_USE_TILT
 		globals::g_pClawTilt.set_value( 0 );
+#endif
 
 		globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_COAST );
 
@@ -392,7 +450,7 @@ namespace xfc
 		globals::g_cMaster->clear();
         globals::g_cSlave->clear();
 
-		fc_log( logTypes::Debug, false, true, __func__, "Input library finished initializing\n" );
+		fc_log( logTypes::Debug, false, true, __func__, "Input subsystem finished initializing\n" );
 	}
 
 	/// @brief Input Manager Destructor
@@ -433,7 +491,13 @@ void opcontrol()
 	autonomous();
 #endif
 
-	// if ( xfc::globals::g_bIsCompetitionMatch ) pros::Task autopark( xfc::fc_awaitAutopark );
+	if ( xfc::globals::g_bIsCompetitionMatch ) pros::Task autopark( xfc::fc_awaitAutopark );
+
+	// on startup, automatically clamp
+	xfc::globals::g_pClaw.set_value( true );
+	xfc::clawStatus = true;
+	xfc::prevClaw = true;
+	xfc::prevClawDist = xfc::globals::g_dClawDistSensor.get();
 
 	while ( true )
 	{

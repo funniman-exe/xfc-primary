@@ -44,17 +44,6 @@ namespace xfc
 		}
 	}
 
-	static void fc_toggleCount_callback( lv_event_t* event )
-	{
-		lv_event_code_t evCode = lv_event_get_code( event );
-
-		if ( evCode == LV_EVENT_VALUE_CHANGED )
-		{
-			globals::g_iToggleCount = lv_dropdown_get_selected( globals::g_toggleCountDropdown );
-			fc_log( Info, false, false, __func__, "Chose new toggle count: %i\n", globals::g_iToggleCount );
-		}
-	}
-
 	void fc_vis_setupMain()
 	{
 		lv_obj_t *iTabMain_CentrePiece = lv_img_create( globals::g_tTabMain );
@@ -82,7 +71,6 @@ namespace xfc
 		globals::g_allianceSwitchBtn = lv_btn_create( globals::g_tTabMain );
 		lv_obj_add_event_cb( globals::g_allianceSwitchBtn, fc_allianceSwitcher_callback, LV_EVENT_ALL, nullptr );
 		lv_obj_add_flag( globals::g_allianceSwitchBtn, LV_OBJ_FLAG_CHECKABLE );
-		lv_obj_add_flag( globals::g_allianceSwitchBtn, LV_OBJ_FLAG_HIDDEN );
 		lv_obj_set_size( globals::g_allianceSwitchBtn, 80, 50 );
 		lv_obj_set_pos( globals::g_allianceSwitchBtn, 130, 0 );
 
@@ -96,13 +84,6 @@ namespace xfc
 
 		lv_obj_add_event_cb( globals::g_autonDropdown, fc_autonSwithcer_callback, LV_EVENT_ALL, nullptr );
 		lv_obj_set_pos( globals::g_autonDropdown, 220, 0 );
-
-		globals::g_toggleCountDropdown = lv_dropdown_create( globals::g_tTabMain );
-
-		lv_dropdown_set_options( globals::g_toggleCountDropdown, "0\n1\n2\n" );
-
-		lv_obj_add_event_cb( globals::g_toggleCountDropdown, fc_toggleCount_callback, LV_EVENT_ALL, nullptr );
-		lv_obj_set_pos( globals::g_toggleCountDropdown, 320, 0 );
 
 		pros::Task screenUpdateTask( xfc::fc_updateMainScreen );
 	}
