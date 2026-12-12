@@ -163,7 +163,7 @@ void initialize()
 		if ( okToCalibrate )
 		{
 			xfc::fc_log( xfc::logTypes::Debug, false, true, __func__, "Calibrating LemLib Chassis...\n" );
-			xfc::globals::g_cChassis.calibrate();
+			xfc::globals::g_cChassis.calibrate( false );
 		}
 		else
 			xfc::fc_log( xfc::logTypes::Warning, false, true, __func__, "Skipping LemLib Calibration (some components not installed)\n" );

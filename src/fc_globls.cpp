@@ -33,7 +33,7 @@ namespace xfc
         pros::MotorGroup g_mgLeft( { MGLeft1Port, MGLeft2Port, MGLeft3Port }, pros::MotorGearset::blue );
         pros::MotorGroup g_mgRight( { MGRight1Port, MGRight2Port, MGRight3Port }, pros::MotorGearset::blue );
 
-        pros::MotorGroup g_mgGantry( { MGGantry1Port, MGGantry2Port }, pros::MotorGearset::red );
+        pros::MotorGroup g_mgGantry( { MGGantry1Port, MGGantry2Port }, pros::MotorGearset::green );
 
         pros::Rotation g_eGantryMonitor( GantryTrackingPort );
 
@@ -54,8 +54,7 @@ namespace xfc
         // pros::Rotation g_eHoriz( HorizTrackingPort );
         pros::Rotation g_eVert( VertTrackingPort );
 
-        // lemlib::TrackingWheel g_tHorizTrackingWheel( &g_eHoriz, lemlib::Omniwheel::NEW_275, -2.5 );
-        lemlib::TrackingWheel g_tVertTrackingWheel( &g_eVert, lemlib::Omniwheel::NEW_275, -7.25 );
+        lemlib::TrackingWheel g_tVertTrackingWheel( &g_eVert, lemlib::Omniwheel::NEW_275, -0.10 );
 
         lemlib::OdomSensors g_sSensors( &g_tVertTrackingWheel, nullptr, nullptr, nullptr, &g_iImu );
 

@@ -73,19 +73,159 @@ void auton_dummy()
 /// @brief Skills auton
 void auton_skills()
 {
-	
+	xfc::globals::g_cChassis.moveToPose( xfc::globals::g_cChassis.getPose().x, 68.5, 0, 1500, {}, false );
+	pros::delay( 250 );
+	xfc::globals::g_cChassis.turnToHeading( -41.4, 1500, {}, false );
+
+	pros::delay( 250 );
+
+	xfc::globals::g_mgGantry.move( 127 );
+	pros::delay( 400 );
+	xfc::globals::g_mgGantry.brake();
+
+	pros::delay( 250 );
+
+	xfc::globals::g_mgLeft.move( 64 );
+	xfc::globals::g_mgRight.move( 64 );
+	pros::delay( 500 );
+	xfc::globals::g_mgLeft.brake();
+	xfc::globals::g_mgRight.brake();
+
+	pros::delay( 250 );
+
+	xfc::globals::g_mgGantry.move( -64 );
+	pros::delay( 800 );
+	xfc::globals::g_mgGantry.brake();
+	xfc::globals::g_pClaw.set_value( false );
+
+	pros::delay( 250 );
+
+	xfc::globals::g_mgLeft.move( -64 );
+	xfc::globals::g_mgRight.move( -64 );
+	pros::delay( 250 );
+	xfc::globals::g_mgLeft.brake();
+	xfc::globals::g_mgRight.brake();
 }
+
+// goto y: 18.6
+// turn theta to 90
+// raise claw
+// goto x: 18.0
+// lower claw & release
+// backup to x: -5
+// turn theta to 180
+// drive forwards for 1 second
+// backup for 0.5 seconds
+// drive forwards for 1 second
 
 /// @brief Left side auton
 void auton_left()
 {
-	
+	xfc::globals::g_cChassis.moveToPose( xfc::globals::g_cChassis.getPose().x, 19.5, 0, 1500, {}, false );
+	pros::delay( 250 );
+	xfc::globals::g_cChassis.turnToHeading( 90, 1500, {}, false );
+
+	pros::delay( 250 );
+
+	xfc::globals::g_mgGantry.move( 127 );
+	pros::delay( 300 );
+	xfc::globals::g_mgGantry.brake();
+
+	pros::delay( 250 );
+
+	xfc::globals::g_cChassis.moveToPose( 24.5, xfc::globals::g_cChassis.getPose().y, 90, 1500, {}, false );
+
+	pros::delay( 250 );
+
+	xfc::globals::g_mgGantry.move( -127 );
+	pros::delay( 500 );
+	xfc::globals::g_mgGantry.brake();
+	xfc::globals::g_pClaw.set_value( false );
+
+	pros::delay( 250 );
+
+	xfc::globals::g_cChassis.moveToPose( 0, xfc::globals::g_cChassis.getPose().y, 90, 1500, {}, false );
+	pros::delay( 250 );
+	xfc::globals::g_cChassis.turnToHeading( 180, 1500, {}, false );
+
+	pros::delay( 250 );
+
+	xfc::globals::g_mgLeft.move( 127 );
+	xfc::globals::g_mgRight.move( 127 );
+	pros::delay( 1000 );
+	xfc::globals::g_mgLeft.brake();
+	xfc::globals::g_mgRight.brake();
+
+	pros::delay( 250 );
+
+	xfc::globals::g_mgLeft.move( -64 );
+	xfc::globals::g_mgRight.move( -64 );
+	pros::delay( 500 );
+	xfc::globals::g_mgLeft.brake();
+	xfc::globals::g_mgRight.brake();
+
+	pros::delay( 250 );
+
+	xfc::globals::g_mgLeft.move( 127 );
+	xfc::globals::g_mgRight.move( 127 );
+	pros::delay( 500 );
+	xfc::globals::g_mgLeft.brake();
+	xfc::globals::g_mgRight.brake();
 }
 
 /// @brief Right side auton
 void auton_right()
 {
-	
+	xfc::globals::g_cChassis.moveToPose( xfc::globals::g_cChassis.getPose().x, 19.5, 0, 1500, {}, false );
+	pros::delay( 250 );
+	xfc::globals::g_cChassis.turnToHeading( -90, 1500, {}, false );
+
+	pros::delay( 250 );
+
+	xfc::globals::g_mgGantry.move( 127 );
+	pros::delay( 300 );
+	xfc::globals::g_mgGantry.brake();
+
+	pros::delay( 250 );
+
+	xfc::globals::g_cChassis.moveToPose( -24.5, xfc::globals::g_cChassis.getPose().y, -90, 1500, {}, false );
+
+	pros::delay( 250 );
+
+	xfc::globals::g_mgGantry.move( -127 );
+	pros::delay( 500 );
+	xfc::globals::g_mgGantry.brake();
+	xfc::globals::g_pClaw.set_value( false );
+
+	pros::delay( 250 );
+
+	xfc::globals::g_cChassis.moveToPose( 0, xfc::globals::g_cChassis.getPose().y, -90, 1500, {}, false );
+	pros::delay( 250 );
+	xfc::globals::g_cChassis.turnToHeading( -180, 1500, {}, false );
+
+	pros::delay( 250 );
+
+	xfc::globals::g_mgLeft.move( 127 );
+	xfc::globals::g_mgRight.move( 127 );
+	pros::delay( 1000 );
+	xfc::globals::g_mgLeft.brake();
+	xfc::globals::g_mgRight.brake();
+
+	pros::delay( 250 );
+
+	xfc::globals::g_mgLeft.move( -64 );
+	xfc::globals::g_mgRight.move( -64 );
+	pros::delay( 500 );
+	xfc::globals::g_mgLeft.brake();
+	xfc::globals::g_mgRight.brake();
+
+	pros::delay( 250 );
+
+	xfc::globals::g_mgLeft.move( 127 );
+	xfc::globals::g_mgRight.move( 127 );
+	pros::delay( 500 );
+	xfc::globals::g_mgLeft.brake();
+	xfc::globals::g_mgRight.brake();
 }
 
 /// @brief Centre auton

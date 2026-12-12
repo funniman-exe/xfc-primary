@@ -25,14 +25,14 @@ namespace xfc
 	{
 		// auton only happens in full matches and auton skills, not driver skills
 		if ( xfc::globals::g_bAutonHasOccured )
-			pros::delay( 95000 ); // 95 Seconds
+			pros::delay( 98000 ); // 98 Seconds (total match not including auton is 105 seconds)
 		else
-			pros::delay( 50000 ); // 50 Seconds
+			pros::delay( 53000 ); // 53 Seconds (total match is 60 seconds)
 		
 		// parking does not exist in vex override
 		// autoparkEnabled = true;
 
-		while ( true )
+		while ( globals::g_iGameState != E_GAMESTATE_DISABLED )
 		{
 			globals::g_cMaster->rumble( "-" );
 			pros::delay( 250 );
@@ -306,25 +306,23 @@ namespace xfc
 //		std::cout << fc_gantryLimitFormula( targetGantryVoltage, 0, 40, gantryHighestDegrees ) << std::endl;
 	}
 
+	double redStart = 0;
+	double redEnd = 20;
+
+	double yellowStart = 35;
+	double yellowEnd = 65;
+
+	double blueStart = 90;
+	double blueEnd = 230;
+
 	/// @brief INTERNAL
 	void fc_updateOptical()
 	{
-		pros::c::optical_rgb_s_t hue = globals::g_oToggleColSensor.get_rgb();
+		return;
 
-		if ( globals::g_iAlliance == E_ALLIANCE_RED )
-		{
-			while ( hue.red <= 0.5 )
-			{
-				// TODO: IMPLEMENT
-			}
-		}
-		else
-		{
-			while ( hue.blue <= 0.5 )
-			{
-				// TODO: IMPLEMENT
-			}
-		}
+		double hue = globals::g_oToggleColSensor.get_hue();
+
+		
 	}
 
 	/// @brief INTERNAL
@@ -358,24 +356,28 @@ namespace xfc
 		bool setUseDist = false;
 
 		// Claw
-		if ( globals::g_dClawDistSensor.get() <= 55 )
+		if ( fc_checkSmartDeviceInstalled( globals::g_dClawDistSensor.get_port() ) )
 		{
-			if ( prevClawDist > 65 )
+			double distTrigger = 55 + ( 20 * globals::g_iImu.get_accel().x );
+			double distReset = distTrigger + 10 + ( 8 * globals::g_iImu.get_accel().x );
+
+			if ( globals::g_dClawDistSensor.get() <= distTrigger )
 			{
-				globals::g_pClaw.set_value( true );
-				clawStatus = true;
-				prevClaw = true;
-				setUseDist = true;
+				if ( prevClawDist > distReset )
+				{
+					globals::g_pClaw.set_value( true );
+					clawStatus = true;
+					prevClaw = true;
+					setUseDist = true;
+					prevClawDist = globals::g_dClawDistSensor.get();
+				}
+			}
+			
+			if ( globals::g_dClawDistSensor.get() > distReset )
+			{
 				prevClawDist = globals::g_dClawDistSensor.get();
 			}
 		}
-		
-		if ( globals::g_dClawDistSensor.get() > 65 )
-		{
-			prevClawDist = globals::g_dClawDistSensor.get();
-		}
-
-		// realPrevClawDist = globals::g_dClawDistSensor.get();
 
 		if ( !setUseDist )
 		{
@@ -450,6 +452,12 @@ namespace xfc
 		globals::g_cMaster->clear();
         globals::g_cSlave->clear();
 
+		// on startup, automatically clamp
+		xfc::globals::g_pClaw.set_value( true );
+		xfc::clawStatus = true;
+		xfc::prevClaw = true;
+		xfc::prevClawDist = xfc::globals::g_dClawDistSensor.get();
+
 		fc_log( logTypes::Debug, false, true, __func__, "Input subsystem finished initializing\n" );
 	}
 
@@ -459,13 +467,16 @@ namespace xfc
 		delete globals::g_cMaster;
 		delete globals::g_cSlave;
 
-		globals::g_cMaster = NULL;
-		globals::g_cSlave = NULL;
+		globals::g_cMaster = nullptr;
+		globals::g_cSlave = nullptr;
 	}
 
 	bool fc_checkSmartDeviceInstalled( uint8_t port )
 	{
 		pros::DeviceType tempType = pros::Device::get_plugged_type( port );
+
+		if ( tempType == pros::DeviceType::undefined )
+			fc_log( logTypes::Warning, false, true, __func__, "pros::Device::get_plugged_type( %i ) returned undefined (%i)!", port, pros::DeviceType::undefined );
 
 		return ( tempType != pros::DeviceType::none );
 	}
@@ -486,18 +497,16 @@ namespace xfc
  */
 void opcontrol()
 {
+	xfc::fc_log( xfc::logTypes::Info, false, false, __func__, "We are in opcontrol" );
+
 #ifdef XFC_FORCE_AUTON_ALWAYS
 	pros::delay( 4000 );
 	autonomous();
+
+	xfc::fc_log( xfc::logTypes::Info, false, false, __func__, "We are in opcontrol (2)" );
 #endif
 
 	if ( xfc::globals::g_bIsCompetitionMatch ) pros::Task autopark( xfc::fc_awaitAutopark );
-
-	// on startup, automatically clamp
-	xfc::globals::g_pClaw.set_value( true );
-	xfc::clawStatus = true;
-	xfc::prevClaw = true;
-	xfc::prevClawDist = xfc::globals::g_dClawDistSensor.get();
 
 	while ( true )
 	{
