@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstdint>
+
 namespace xfc
 {
     void fc_updateControls();
@@ -7,5 +9,7 @@ namespace xfc
     void fc_initInput();
     void fc_deinitInput();
 
-    bool fc_checkSmartDeviceInstalled( uint8_t port );
+	void fc_imuCorrectionLoop();
+
+    bool fc_checkSmartDeviceInstalled( int16_t port );
 }

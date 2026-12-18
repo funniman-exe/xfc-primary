@@ -167,6 +167,11 @@ void initialize()
 		}
 		else
 			xfc::fc_log( xfc::logTypes::Warning, false, true, __func__, "Skipping LemLib Calibration (some components not installed)\n" );
+
+		pros::delay( 1000 );
+		xfc::globals::g_dImuPitchError = xfc::globals::g_iImu.get_pitch();
+		xfc::globals::g_dImuYawError = xfc::globals::g_iImu.get_yaw();
+		xfc::globals::g_dImuRollError = xfc::globals::g_iImu.get_roll();
 #endif
 	}
 	else
@@ -175,6 +180,9 @@ void initialize()
 	xfc::fc_initInput();
 
 	pros::Task batteryLoop( xfc::fc_batteryLoop );
+	pros::Task imuCorrectionLoop( xfc::fc_imuCorrectionLoop );
+
+	xfc::globals::g_cMaster->rumble( ". ." );
 
 	xfc::fc_startup();
 }

@@ -21,6 +21,14 @@ namespace xfc
         lv_obj_t *g_tTabMain = nullptr;
         lv_obj_t *g_tTabCon = nullptr;
 
+		double g_dImuPitchError = 0;
+		double g_dImuYawError = 0;
+		double g_dImuRollError = 0;
+
+		double g_dImuCorrectedPitch = 0;
+		double g_dImuCorrectedYaw = 0;
+		double g_dImuCorrectedRoll = 0;
+
         // Match config options
         bool g_bAutonHasOccured = false;
         bool g_bIsCompetitionMatch = false;

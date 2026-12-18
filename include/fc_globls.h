@@ -88,6 +88,14 @@ namespace xfc
         extern lv_obj_t *g_tTabMain; // LVGL Main Tab
         extern lv_obj_t *g_tTabCon; // LVGL Console Tab
 
+		extern double g_dImuPitchError;
+		extern double g_dImuYawError;
+		extern double g_dImuRollError;
+
+		extern double g_dImuCorrectedPitch;
+		extern double g_dImuCorrectedYaw;
+		extern double g_dImuCorrectedRoll;
+
         // Match config options
         extern bool g_bAutonHasOccured;
         extern bool g_bIsCompetitionMatch;

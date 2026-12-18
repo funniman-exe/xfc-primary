@@ -80,14 +80,14 @@ void auton_skills()
 	pros::delay( 250 );
 
 	xfc::globals::g_mgGantry.move( 127 );
-	pros::delay( 400 );
+	pros::delay( 500 );
 	xfc::globals::g_mgGantry.brake();
 
 	pros::delay( 250 );
 
 	xfc::globals::g_mgLeft.move( 64 );
 	xfc::globals::g_mgRight.move( 64 );
-	pros::delay( 500 );
+	pros::delay( 1000 );
 	xfc::globals::g_mgLeft.brake();
 	xfc::globals::g_mgRight.brake();
 
@@ -102,7 +102,7 @@ void auton_skills()
 
 	xfc::globals::g_mgLeft.move( -64 );
 	xfc::globals::g_mgRight.move( -64 );
-	pros::delay( 250 );
+	pros::delay( 200 );
 	xfc::globals::g_mgLeft.brake();
 	xfc::globals::g_mgRight.brake();
 }
@@ -121,7 +121,7 @@ void auton_skills()
 /// @brief Left side auton
 void auton_left()
 {
-	xfc::globals::g_cChassis.moveToPose( xfc::globals::g_cChassis.getPose().x, 19.5, 0, 1500, {}, false );
+	xfc::globals::g_cChassis.moveToPose( xfc::globals::g_cChassis.getPose().x, 19.5, 0, 1500, { .forwards = true }, false );
 	pros::delay( 250 );
 	xfc::globals::g_cChassis.turnToHeading( 90, 1500, {}, false );
 
@@ -133,7 +133,7 @@ void auton_left()
 
 	pros::delay( 250 );
 
-	xfc::globals::g_cChassis.moveToPose( 24.5, xfc::globals::g_cChassis.getPose().y, 90, 1500, {}, false );
+	xfc::globals::g_cChassis.moveToPose( 24.5, xfc::globals::g_cChassis.getPose().y, 90, 1500, { .forwards = true }, false );
 
 	pros::delay( 250 );
 
@@ -144,7 +144,7 @@ void auton_left()
 
 	pros::delay( 250 );
 
-	xfc::globals::g_cChassis.moveToPose( 0, xfc::globals::g_cChassis.getPose().y, 90, 1500, {}, false );
+	xfc::globals::g_cChassis.moveToPose( 0, xfc::globals::g_cChassis.getPose().y, 90, 1500, { .forwards = false }, false );
 	pros::delay( 250 );
 	xfc::globals::g_cChassis.turnToHeading( 180, 1500, {}, false );
 
@@ -176,7 +176,7 @@ void auton_left()
 /// @brief Right side auton
 void auton_right()
 {
-	xfc::globals::g_cChassis.moveToPose( xfc::globals::g_cChassis.getPose().x, 19.5, 0, 1500, {}, false );
+	xfc::globals::g_cChassis.moveToPose( xfc::globals::g_cChassis.getPose().x, 19.5, 0, 1500, { .forwards = true }, false );
 	pros::delay( 250 );
 	xfc::globals::g_cChassis.turnToHeading( -90, 1500, {}, false );
 
@@ -188,7 +188,7 @@ void auton_right()
 
 	pros::delay( 250 );
 
-	xfc::globals::g_cChassis.moveToPose( -24.5, xfc::globals::g_cChassis.getPose().y, -90, 1500, {}, false );
+	xfc::globals::g_cChassis.moveToPose( -24.5, xfc::globals::g_cChassis.getPose().y, -90, 1500, { .forwards = true }, false );
 
 	pros::delay( 250 );
 
@@ -199,7 +199,7 @@ void auton_right()
 
 	pros::delay( 250 );
 
-	xfc::globals::g_cChassis.moveToPose( 0, xfc::globals::g_cChassis.getPose().y, -90, 1500, {}, false );
+	xfc::globals::g_cChassis.moveToPose( 0, xfc::globals::g_cChassis.getPose().y, -90, 1500, { .forwards = false }, false );
 	pros::delay( 250 );
 	xfc::globals::g_cChassis.turnToHeading( -180, 1500, {}, false );
 

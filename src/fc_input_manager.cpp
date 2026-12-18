@@ -1,7 +1,9 @@
+#include "fc_input_manager.h"
 #include "fc_globls.h"
 #include "main.h"
 #include "pros/motors.h"
 #include "pros/optical.h"
+#include "pros/rtos.hpp"
 #include <cstdint>
 
 namespace xfc
@@ -96,22 +98,22 @@ namespace xfc
 	}
 	
 	// #define GANTRY_POSITION_STEPPING
-	// #define GANTRY_USE_MOTOR_LIMITING_FORMULA
-	// #define GANTRY_USE_ANIT_TIP
+	// #define GANTRY_USE_MOTOR_LIMITING
+	#define GANTRY_USE_ANIT_TIP
 
 	/// @brief INTERNAL
 	void fc_updateGantry()
 	{
 #ifdef GANTRY_USE_ANIT_TIP
-		bool isTipping1 = ( globals::g_iImu.get_roll() <= -7.5 || globals::g_iImu.get_roll() >= 7.5 );
-		bool isTipping2 = ( globals::g_iImu.get_pitch() <= -7.5 || globals::g_iImu.get_pitch() >= 7.5 );
+		bool isTipping1 = ( globals::g_dImuCorrectedRoll <= -7.5 || globals::g_dImuCorrectedRoll >= 7.5 );
+		bool isTipping2 = ( globals::g_dImuCorrectedPitch <= -7.5 || globals::g_dImuCorrectedPitch >= 7.5 );
 
 		bool isTipping = ( isTipping1 || isTipping2 );
 
 		std::cout << "tipping: " << isTipping << std::endl;
 		
-		bool ignoreTip = ( globals::g_iImu.get_roll() <= -30 || globals::g_iImu.get_roll() >= 30 );
-		ignoreTip &= ( globals::g_iImu.get_pitch() <= -30 || globals::g_iImu.get_pitch() >= 30 );
+		bool ignoreTip = ( globals::g_dImuCorrectedRoll <= -30 || globals::g_dImuCorrectedRoll >= 30 );
+		ignoreTip &= ( globals::g_dImuCorrectedPitch <= -30 || globals::g_dImuCorrectedPitch >= 30 );
 
 		std::cout << "ignore tip: " << ignoreTip << std::endl;
 
@@ -224,7 +226,7 @@ namespace xfc
 //				if ( ( static_cast<double>( globals::g_eGantryMonitor.get_angle() ) / static_cast<double>( 100 ) ) < 80 )
 //				{
 					// globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_HOLD );
-#ifdef GANTRY_USE_MOTOR_LIMITING_FORMULA
+#ifdef GANTRY_USE_MOTOR_LIMITING
 					globals::g_mgGantry.move( fc_gantryLimitFormula( targetGantryVoltage, 0, 36, gantryHighestDegrees ) );
 #else
 					globals::g_mgGantry.move( targetGantryVoltage );
@@ -249,7 +251,7 @@ namespace xfc
 //				if ( ( static_cast<double>( globals::g_eGantryMonitor.get_angle() ) / static_cast<double>( 100 ) ) < 32 )
 //				{
 					// globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_HOLD );
-#ifdef GANTRY_USE_MOTOR_LIMITING_FORMULA
+#ifdef GANTRY_USE_MOTOR_LIMITING
 					globals::g_mgGantry.move( 0 - ( fc_gantryLimitFormula( targetGantryVoltageDown, 0, 45, gantryLowestDegrees ) ) );
 #else
 					globals::g_mgGantry.move( -targetGantryVoltageDown );
@@ -262,6 +264,7 @@ namespace xfc
 //				}
 			}
 
+#ifdef GANTRY_USE_MOTOR_LIMITING
 			if ( !globals::g_cMaster->get_digital( pros::controller_digital_e_t::E_CONTROLLER_DIGITAL_R1 )
 				&& !globals::g_cMaster->get_digital( pros::controller_digital_e_t::E_CONTROLLER_DIGITAL_R2 )
 				&& ( globals::g_cMaster->get_digital( pros::controller_digital_e_t::E_CONTROLLER_DIGITAL_L2 ) || L2LastHit ) )
@@ -276,11 +279,8 @@ namespace xfc
 				if ( ( static_cast<double>( globals::g_eGantryMonitor.get_angle() ) / static_cast<double>( 100 ) ) < 80 )
 				{
 					// globals::g_mgGantry.set_brake_mode( pros::E_MOTOR_BRAKE_HOLD );
-#ifdef GANTRY_USE_MOTOR_LIMITING_FORMULA
+
 					globals::g_mgGantry.move( 0 - ( fc_gantryLimitFormula( targetGantrySoftVoltageDown, 0, 45, gantrySoftLowestDegrees ) ) );
-#else
-					globals::g_mgGantry.move( -targetGantrySoftVoltageDown );
-#endif
 				}
 				else if ( ( static_cast<double>( globals::g_eGantryMonitor.get_angle() ) / static_cast<double>( 100 ) ) < 87.6 )
 				{
@@ -292,11 +292,12 @@ namespace xfc
 					L2LastHit = false;
 				}
 			}
+#endif
 		}
 		else
 		{
 			// Anti-tip
-#ifdef GANTRY_USE_MOTOR_LIMITING_FORMULA
+#ifdef GANTRY_USE_MOTOR_LIMITING
 			globals::g_mgGantry.move( 0 - ( fc_gantryLimitFormula( targetGantryVoltageDown, 0, 45, gantryLowestDegrees ) ) );
 #else
 			globals::g_mgGantry.move( -targetGantryVoltageDown );
@@ -306,6 +307,7 @@ namespace xfc
 //		std::cout << fc_gantryLimitFormula( targetGantryVoltage, 0, 40, gantryHighestDegrees ) << std::endl;
 	}
 
+#if 0
 	double redStart = 0;
 	double redEnd = 20;
 
@@ -324,6 +326,7 @@ namespace xfc
 
 		
 	}
+#endif
 
 	/// @brief INTERNAL
 	void fc_updateOutput()
@@ -356,7 +359,7 @@ namespace xfc
 		bool setUseDist = false;
 
 		// Claw
-		if ( fc_checkSmartDeviceInstalled( globals::g_dClawDistSensor.get_port() ) )
+		if ( fc_checkSmartDeviceInstalled( ClawDistanceSensorPort ) )
 		{
 			double distTrigger = 55 + ( 20 * globals::g_iImu.get_accel().x );
 			double distReset = distTrigger + 10 + ( 8 * globals::g_iImu.get_accel().x );
@@ -417,9 +420,25 @@ namespace xfc
 	{
 		fc_updateArcade();
 		fc_updateGantry();
-		fc_updateOptical();
+		// fc_updateOptical();
 		fc_updateOutput();
 		fc_updateSolenoids();
+	}
+
+	/// @brief Constantly corrects imu pitch yaw and roll values in case they have an ambient drift
+	void fc_imuCorrectionLoop()
+	{
+		while ( true )
+		{
+			if ( globals::g_iGameState == xfc::E_GAMESTATE_DRIVER )
+			{
+				globals::g_dImuCorrectedPitch = globals::g_iImu.get_pitch() - globals::g_dImuPitchError;
+				globals::g_dImuCorrectedYaw = globals::g_iImu.get_yaw() - globals::g_dImuYawError;
+				globals::g_dImuCorrectedRoll = globals::g_iImu.get_roll() - globals::g_dImuRollError;
+			}
+
+			pros::delay( 20 );
+		}
 	}
 
 	/// @brief Input Manager Initialization
@@ -471,12 +490,15 @@ namespace xfc
 		globals::g_cSlave = nullptr;
 	}
 
-	bool fc_checkSmartDeviceInstalled( uint8_t port )
+	bool fc_checkSmartDeviceInstalled( int16_t port )
 	{
+		if ( port < 0 )
+			port = 0 - port;
+
 		pros::DeviceType tempType = pros::Device::get_plugged_type( port );
 
 		if ( tempType == pros::DeviceType::undefined )
-			fc_log( logTypes::Warning, false, true, __func__, "pros::Device::get_plugged_type( %i ) returned undefined (%i)!", port, pros::DeviceType::undefined );
+			fc_log( logTypes::Warning, false, true, __func__, "pros::Device::get_plugged_type( %i ) returned undefined (%i)!\n", port, pros::DeviceType::undefined );
 
 		return ( tempType != pros::DeviceType::none );
 	}
@@ -505,6 +527,12 @@ void opcontrol()
 
 	xfc::fc_log( xfc::logTypes::Info, false, false, __func__, "We are in opcontrol (2)" );
 #endif
+
+	if ( xfc::globals::g_iGameState != xfc::E_GAMESTATE_DRIVER )
+	{
+		xfc::fc_log( xfc::logTypes::Info, false, false, __func__, "NEW STATE: DRIVER" );
+		xfc::globals::g_iGameState = xfc::E_GAMESTATE_DRIVER;
+	}
 
 	if ( xfc::globals::g_bIsCompetitionMatch ) pros::Task autopark( xfc::fc_awaitAutopark );
 
